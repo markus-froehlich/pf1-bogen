@@ -19,8 +19,10 @@ export function SpellRow({ spell, spellId, dc, lead, tags, actions, done, lang }
         <span className="nc-row-sub">{spellSub(s, dc)}</span>
         {open && s?.desc && <span className="nc-spell-desc">{s.desc}{s.page ? ` · ${s.page}` : ''}</span>}
       </button>
-      {open && url && <RefLink className="nc-icon-btn" href={url} title="prd.5footstep.de"><ArrowSquareOut /></RefLink>}
-      {actions}
+      {((open && url) || actions) && <span className="nc-spell-actions">
+        {open && url && <RefLink className="nc-icon-btn" href={url} title="prd.5footstep.de"><ArrowSquareOut /></RefLink>}
+        {actions}
+      </span>}
     </div>
   )
 }
