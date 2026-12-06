@@ -339,6 +339,7 @@ export function CombatView(props) {
               <span className="nc-row-text">
                 <span className="nc-row-title nc-ellipsis">{a.name}</span>
                 <span className="nc-row-sub nc-ellipsis">{a.sub}</span>
+                {firstLine(a.rawSlot?.notes) && <span className="nc-row-sub nc-row-note">{firstLine(a.rawSlot.notes)}</span>}
               </span>
               <span className="nc-row-right">
                 <span className={`nc-row-value ${a.cond < 0 ? 'is-neg' : a.buff > 0 ? 'is-buff' : ''}`}>{a.result.full_attack_str}</span>
@@ -729,6 +730,9 @@ function HpEdit({ hp, nl, setHp, setNlDamage, attrs, baseValues, companionHd, fe
   )
 }
 
+/** Erste nicht-leere Zeile einer Notiz (Untertitel in Listen, Volltext steht im Editor). */
+const firstLine = t => String(t ?? '').split('\n').map(x => x.trim()).find(Boolean) ?? ''
+
 const GEAR_ICON = { Rüstung: TShirt, Schild: Shield, Ring: CircleNotch, Umhang: Wind, Sonstiges: Diamond }
 
 function gearMeta(g, L) {
@@ -794,6 +798,7 @@ export function DefenseSection({ char, setCombatMisc, gearItems, onEditGear, hbR
               <span className="nc-row-text">
                 <span className="nc-ellipsis nc-gear-name">{g.name}{g.enh ? ` +${g.enh}` : g.mw && (g.kind === 'Rüstung' || g.kind === 'Schild') ? ` (${L ? 'MA' : 'MW'})` : ''}</span>
                 <span className="nc-row-sub nc-ellipsis">{gearMeta(g, L)}</span>
+                {firstLine(g.notes) && <span className="nc-row-sub nc-row-note">{firstLine(g.notes)}</span>}
               </span>
               <CaretRight className="nc-list-caret" />
             </button>

@@ -149,6 +149,7 @@ export function PrintView({ char, computed, baseValues, combat, lang, onClose })
                 <div key={i} className="pv-gear-line">
                   <b>{g.name}</b>{g.enh > 0 ? ` +${g.enh}` : ''}
                   {g.kind === 'Rüstung' || g.kind === 'Schild' ? ` (RK +${g.ac + g.enh})` : g.kind === 'Ring' && g.defl ? ` (Ablenkung +${g.defl})` : g.kind === 'Umhang' && g.res ? ` (Widerstand +${g.res})` : g.note ? ` (${g.note})` : ''}
+                  {g.notes && <div className="pv-item-note">{g.notes}</div>}
                 </div>
               ))}
               {wornGear.length === 0 && <div className="pv-empty">—</div>}
@@ -184,6 +185,7 @@ export function PrintView({ char, computed, baseValues, combat, lang, onClose })
                       {comp.full_attack_str && <span> {comp.full_attack_str}</span>}
                       {comp.damage_str && <span> {comp.damage_str}</span>}
                       {comp.crit_str && <span> ({comp.crit_str})</span>}
+                      {w.notes && <div className="pv-item-note">{w.notes}</div>}
                     </div>
                   )
                 })}

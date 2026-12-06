@@ -140,7 +140,7 @@ export function WeaponEditor({ slot, index, char, attrs, bab, condMods, buffTota
       onDelete={slot ? () => onDelete(index) : null}
       preview={result ? `${L ? 'Angriff' : 'Attack'} ${result.full_attack_str} · ${L ? 'Schaden' : 'Damage'} ${dice}${result.damage_mod ? result.damage_str : ''}${d.dmg_extra ? ` + ${d.dmg_extra}` : ''} · ${typo(def.crit) ?? '—'}` : (L ? 'Waffe aus der Liste wählen' : 'Pick a weapon')}
       onCancel={onClose} saveDisabled={!def} saveHint={L ? 'Bitte eine Waffe aus der Liste wählen.' : 'Pick a weapon from the list.'}
-      onSave={() => onSave(index, { ...d, name: d.name.trim() })}>
+      onSave={() => onSave(index, { ...d, name: d.name.trim(), notes: (d.notes ?? '').trim() })}>
       <SearchPick label={L ? `Waffe aus Liste (${all.length})` : `Weapon (${all.length})`} items={items} selectedId={d.weapon_id}
         placeholder={L ? 'Waffe suchen …' : 'Search weapon …'}
         onPick={i => set({ weapon_id: i.id, is_ranged: null })}
@@ -156,7 +156,7 @@ export function WeaponEditor({ slot, index, char, attrs, bab, condMods, buffTota
         options={[['mw', L ? 'Meisterarbeit' : 'Masterwork'], ['finesse', L ? 'Waffenfinesse' : 'Weapon Finesse'], ['off_hand', L ? 'Nebenhand' : 'Off hand'], ['two_handed', L ? 'Zweihändig' : 'Two-handed']]}
         onChange={v => set({ ...v, ...(v.off_hand && !d.off_hand ? { two_handed: false } : {}), ...(v.two_handed && !d.two_handed ? { off_hand: false } : {}) })}
         hint={L ? 'Waffenfinesse: GE statt ST für den Angriff. Nebenhand: −4 Angriff, ½ ST auf Schaden. Zweihändig: ST ×1,5.' : 'Finesse: Dex for attack. Off hand: −4, ½ Str. Two-handed: Str ×1.5.'} />
-      <TextField label={L ? 'Notiz' : 'Note'} value={d.notes} onChange={v => set({ notes: v })} placeholder={L ? 'z. B. Herkunft des Bonus' : 'e.g. source of bonus'} />
+      <TextField area label={L ? 'Notiz' : 'Note'} value={d.notes} onChange={v => set({ notes: v })} placeholder={L ? 'z. B. Steigerungsplan, Kosten, Herkunft' : 'e.g. upgrade plan, cost, origin'} />
     </EditSheet>
   )
 }
@@ -168,7 +168,7 @@ const CAT_OF_TYPE = { Leicht: 'leicht', Mittel: 'mittel', Schwer: 'schwer' }
 
 export function GearEditor({ item, index, hbArmor = [], hbShields = [], onSave, onDelete, onClose, lang }) {
   const L = lang === 'de'
-  const [d, setD] = useState(() => ({ kind: 'Rüstung', id: null, name: '', ac: 0, enh: 0, mw: false, maxGE: null, cat: null, acp: 0, asf: 0, defl: 0, res: 0, note: '', ...(item ?? {}) }))
+  const [d, setD] = useState(() => ({ kind: 'Rüstung', id: null, name: '', ac: 0, enh: 0, mw: false, maxGE: null, cat: null, acp: 0, asf: 0, defl: 0, res: 0, note: '', notes: '', ...(item ?? {}) }))
   const set = patch => setD(prev => ({ ...prev, ...patch }))
   const source = d.kind === 'Rüstung' ? [...armorData.armor, ...hbArmor] : d.kind === 'Schild' ? [...shieldsData.shields, ...hbShields] : d.kind === 'Ring' ? ringsData.rings : []
   const items = source.map(x => ({ id: x.id, label: x.name?.de ?? x.id, x }))
@@ -187,7 +187,7 @@ export function GearEditor({ item, index, hbArmor = [], hbShields = [], onSave, 
     <EditSheet lang={lang} title={item ? (L ? 'Ausrüstung bearbeiten' : 'Edit gear') : (L ? 'Ausrüstung hinzufügen' : 'Add gear')}
       onDelete={item ? () => onDelete(index) : null} preview={preview}
       onCancel={onClose} saveDisabled={!d.name.trim() && !d.id} saveHint={L ? 'Bitte einen Eintrag aus der Liste wählen oder einen Namen eintragen.' : 'Pick an item or enter a name.'}
-      onSave={() => onSave(index, { ...d, name: d.name.trim() })}>
+      onSave={() => onSave(index, { ...d, name: d.name.trim(), notes: (d.notes ?? '').trim() })}>
       <ChipsField label={L ? 'Art' : 'Kind'} options={KINDS.map(k => [k, L ? k : KIND_EN[k]])} value={d.kind}
         onChange={v => set({ kind: v, id: null, name: d.id ? '' : d.name })} />
       {items.length > 0 && (
@@ -215,6 +215,8 @@ export function GearEditor({ item, index, hbArmor = [], hbShields = [], onSave, 
       {d.kind === 'Umhang' && <NumField label={L ? 'Widerstandsbonus auf RW' : 'Resistance bonus'} value={d.res} onChange={v => set({ res: v })} min={0} max={5} format={v => (v ? `+${v}` : (L ? 'keiner' : 'none'))} />}
       {d.kind === 'Sonstiges' && <TextField area label={L ? 'Wirkung' : 'Effect'} value={d.note} onChange={v => set({ note: v })}
         placeholder={L ? 'Wird nicht verrechnet – Boni als Buff oder unter „Sonstiges“ eintragen.' : 'Not calculated.'} />}
+      {/* eigenes Feld „notes“ für alle Arten; „note“ bleibt die Wirkung bei Ring/Sonstiges */}
+      <TextField area label={L ? 'Notiz' : 'Note'} value={d.notes} onChange={v => set({ notes: v })} placeholder={L ? 'z. B. Steigerungsplan, Kosten, Herkunft' : 'e.g. upgrade plan, cost, origin'} />
     </EditSheet>
   )
 }

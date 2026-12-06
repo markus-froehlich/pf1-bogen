@@ -68,6 +68,9 @@ Vorgabe: `docs/design/mobile_redesign/` (README = Spec, AUFTRAG = Arbeitsauftrag
   schmaler Kachel (Container-Query `attr`) Wert oben/Knöpfe darunter; Talent-Tags (Bonus-Platz) brechen um statt über den
   Rand; Münzkacheln skalieren die Zahl per `cqi` (bis 6 Stellen + Tausenderpunkt); Antippen öffnet Münzen-Rechner
   (Betrag „− Abziehen“/„+ Dazu“, nie unter 0, „Bestand setzen“, Toast mit Rückgängig; `char.inventory.coins` unverändert).
+- **Notizen an Ausrüstung/Waffen (2026-12-06):** mehrzeiliges Feld „Notiz“ (`notes`) bei allen Ausrüstungsarten und Waffen
+  (Waffen nutzen ihr bisheriges `notes` weiter); `note` bleibt „Wirkung“ bei Ring/Sonstiges. Erste Zeile als Untertitel in den
+  Listen „Verteidigung“/„Angriffe“, Volltext in der Druckansicht. Alle `TextField area` wachsen beim Tippen mit (bis 70vh).
 - **Ideen für später:** Talent-Boni automatisch erkennen (Verbesserte Initiative auch als „Verb. Initiative K“,
   Große Zähigkeit, Blitzschnelle Reflexe, Eiserner Wille; mit Schutz vor Doppelzählung bei händischen
   „Sonstiges“-Werten/Buffs) – Nutzer trägt vorerst händisch ein (2026-10-11); eigene Ansichten/Vorlagen am Desktop; Kacheln für Zauber-Tab/Inventar

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Trash, Eye, MagnifyingGlass } from '@phosphor-icons/react'
 import { Stepper } from './ui.jsx'
 
@@ -46,10 +46,26 @@ export function TextField({ label, value, onChange, placeholder, hint, area }) {
   return (
     <Field label={label} hint={hint}>
       {area
-        ? <textarea className="nc-input nc-textarea" value={value ?? ''} placeholder={placeholder} onChange={e => onChange(e.target.value)} />
+        ? <AutoTextarea value={value ?? ''} placeholder={placeholder} onChange={onChange} />
         : <input className="nc-input" value={value ?? ''} placeholder={placeholder} onChange={e => onChange(e.target.value)} />}
     </Field>
   )
+}
+
+/** Mehrzeiliges Feld, das beim Tippen mit dem Inhalt wächst (JS statt field-sizing, damit iOS Safari sicher mitspielt). */
+function AutoTextarea({ value, placeholder, onChange }) {
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const fit = () => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px` }
+    fit()
+    let w = el.clientWidth
+    const ro = new ResizeObserver(() => { if (el.clientWidth !== w) { w = el.clientWidth; fit() } })   // Drehen, Schriftgröße
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [value])
+  return <textarea ref={ref} className="nc-input nc-textarea is-auto" value={value} placeholder={placeholder} onChange={e => onChange(e.target.value)} />
 }
 
 export function NumField({ label, value, onChange, min, max, format, hint }) {
