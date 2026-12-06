@@ -9,7 +9,7 @@ export function ToastProvider({ children, lang = 'de' }) {
   const show = useCallback((text, { undo } = {}) => {
     clearTimeout(timer.current)
     setToast({ text, undo: undo ?? null, key: Date.now() })
-    timer.current = setTimeout(() => setToast(null), undo ? 5000 : 2200)
+    timer.current = setTimeout(() => setToast(null), undo ? 3000 : 2000)
   }, [])
 
   function doUndo() {
