@@ -66,6 +66,7 @@ export function resolveGearItem(item) {
     defl: kind === 'Ring' ? num(item.defl, ring?.bonus ?? 0) : 0,
     res: kind === 'Umhang' ? num(item.res, 0) : 0,
     note: item.note ?? '',
+    notes: item.notes ?? '',
   }
 }
 

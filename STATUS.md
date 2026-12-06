@@ -64,6 +64,9 @@ Vorgabe: `docs/design/mobile_redesign/` (README = Spec, AUFTRAG = Arbeitsauftrag
   Eintragen nur im Verteidigungs-Fenster (Schalter RK · Ber. · Fuß), Aufschlüsselungen RK/Ber./Fuß zeigen nur passende Einträge.
   Fallengespür: Barbar ohne Bonusart (GRW S. 34, alle drei), Schurke Ausweichbonus (GRW S. 79, RK + Ber.).
 - **Fenster wischen wie nativ (2026-12-06):** `shell/Sheet.jsx` – Handy: gescrollter Inhalt scrollt erst zurück, ab oben zieht dieselbe Geste das Fenster; Griff/Kopfzeile (obere 3,5rem) zieht immer; Ziehen auch vom abgedunkelten Hintergrund (Tap schließt weiter sofort).
+- **Notizen an Ausrüstung/Waffen (2026-12-06):** mehrzeiliges Feld „Notiz“ (`notes`) bei allen Ausrüstungsarten und Waffen
+  (Waffen nutzen ihr bisheriges `notes` weiter); `note` bleibt „Wirkung“ bei Ring/Sonstiges. Erste Zeile als Untertitel in den
+  Listen „Verteidigung“/„Angriffe“, Volltext in der Druckansicht. Alle `TextField area` wachsen beim Tippen mit (bis 70vh).
 - **Ideen für später:** Talent-Boni automatisch erkennen (Verbesserte Initiative auch als „Verb. Initiative K“,
   Große Zähigkeit, Blitzschnelle Reflexe, Eiserner Wille; mit Schutz vor Doppelzählung bei händischen
   „Sonstiges“-Werten/Buffs) – Nutzer trägt vorerst händisch ein (2026-10-11); eigene Ansichten/Vorlagen am Desktop; Kacheln für Zauber-Tab/Inventar
