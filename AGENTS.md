@@ -119,6 +119,12 @@ Engine-Ausgaben gegen `extraction/sheets_values/*.csv` testen: gleiche Eingaben
 müssen dieselben Werte liefern. Beispiel-Charakter im Bogen: Volk=Mensch,
 Klasse1=Kämpfer Stufe 1.
 
+## Safari löscht lokale Daten (bestätigt 2026-12-06)
+Safari (Tracking-Schutz) löscht localStorage einer Seite, die 7 Tage nicht besucht wurde, solange Safari
+sonst benutzt wird → im normalen Safari-Tab am Mac waren alle Charaktere und der Gist-Token weg (nur ein
+leerer neuer Charakter); Token neu eingeben stellte alles aus dem Gist wieder her. Homescreen-/Dock-Apps
+sind ausgenommen (iPhone-Homescreen blieb intakt). Empfehlung an Nutzer: am Mac „Ablage → Zum Dock hinzufügen“.
+
 ## Mobile/PWA-Test
 Layout (Portrait UND Landscape) vor „fertig" mit dem iOS-Preview-Rig prüfen
 (`~/.claude/tools/ios-preview/shoot.js`). Echtes Gerät für Homescreen-Vollbild.
