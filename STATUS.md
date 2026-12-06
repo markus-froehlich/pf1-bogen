@@ -60,7 +60,7 @@ Vorgabe: `docs/design/mobile_redesign/` (README = Spec, AUFTRAG = Arbeitsauftrag
   (Barbar+Schurke addiert), Unbeugsamer Wille, Bewandert, Tapferkeit, Ruhiger Geist, Lockruf, Hingabe. Nicht
   automatisch: Blutlinien-Boni, Erzfeind/Gelände (gewählte Werte). Tiergefährte: Attributserhöhungen wählbar,
   Talente nach Tab. 3-6 (`COMPANION_FEATS`), nat. Rüstung berechnet + manueller Zusatz.
-- **Bedingte RK-Boni je Wert (2026-12-06):** RK-Einträge haben `ac` (Teilmenge rk/touch/flat; ohne `ac` = RK + Ber.);
+- **Bedingte RK-Boni je Wert (2026-12-06):** RK-Einträge haben `ac` (Teilmenge rk/touch/flat; ohne `ac` und beim Neuanlegen = alle drei, Nutzerwunsch);
   Eintragen nur im Verteidigungs-Fenster (Schalter RK · Ber. · Fuß), Aufschlüsselungen RK/Ber./Fuß zeigen nur passende Einträge.
   Fallengespür: Barbar ohne Bonusart (GRW S. 34, alle drei), Schurke Ausweichbonus (GRW S. 79, RK + Ber.).
 - **Ideen für später:** Talent-Boni automatisch erkennen (Verbesserte Initiative auch als „Verb. Initiative K“,

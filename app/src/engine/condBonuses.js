@@ -7,7 +7,7 @@
  *
  * target: fort | ref | will | saves (alle RW) | rk | init | attack | kmb | kmv | skill:<fertigkeit-id>
  * ac (nur bei target 'rk'): Teilmenge von ['rk','touch','flat'] – für welche RK-Werte der Eintrag gilt.
- *   Fehlt ac (ältere Einträge), gilt ['rk','touch'] (Ausweichboni, der häufigste Fall, entfallen auf dem falschen Fuß).
+ *   Fehlt ac (ältere Einträge), gilt er für alle drei Werte (wie vor der Aufteilung).
  */
 export const COND_TARGETS = {
   fort: ['Zäh', 'Fort'], ref: ['Ref', 'Ref'], will: ['Wil', 'Will'], saves: ['RW', 'Saves'],
@@ -18,7 +18,7 @@ export const targetLabel = (target, L) => (COND_TARGETS[target]?.[L ? 0 : 1] ?? 
 /** RK-Werte, für die ein RK-Eintrag gelten kann (Reihenfolge = Anzeige) */
 export const AC_KEYS = ['rk', 'touch', 'flat']
 export const AC_LABELS = { rk: ['RK', 'AC'], touch: ['Ber.', 'Touch'], flat: ['Fuß', 'Flat'] }
-export const AC_DEFAULT = ['rk', 'touch']
+export const AC_DEFAULT = ['rk', 'touch', 'flat']   // Nutzerwunsch 2026-12-06: neu und alt standardmäßig alle drei
 /** Für welche RK-Werte gilt der Eintrag? (ohne ac → Voreinstellung RK + Berührung) */
 export const acOf = entry => {
   const ac = Array.isArray(entry?.ac) ? AC_KEYS.filter(k => entry.ac.includes(k)) : []
