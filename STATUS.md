@@ -63,6 +63,7 @@ Vorgabe: `docs/design/mobile_redesign/` (README = Spec, AUFTRAG = Arbeitsauftrag
 - **Bedingte RK-Boni je Wert (2026-12-06):** RK-Einträge haben `ac` (Teilmenge rk/touch/flat; ohne `ac` und beim Neuanlegen = alle drei, Nutzerwunsch);
   Eintragen nur im Verteidigungs-Fenster (Schalter RK · Ber. · Fuß), Aufschlüsselungen RK/Ber./Fuß zeigen nur passende Einträge.
   Fallengespür: Barbar ohne Bonusart (GRW S. 34, alle drei), Schurke Ausweichbonus (GRW S. 79, RK + Ber.).
+- **Fenster wischen wie nativ (2026-12-06):** `shell/Sheet.jsx` – Handy: gescrollter Inhalt scrollt erst zurück, ab oben zieht dieselbe Geste das Fenster; Griff/Kopfzeile (obere 3,5rem) zieht immer; Ziehen auch vom abgedunkelten Hintergrund (Tap schließt weiter sofort).
 - **2026-12-06 (XL-Fixes + Münzen-Rechner):** Attribut-Stepper: Knöpfe fest 44px, Wert nimmt den Rest, bei zu
   schmaler Kachel (Container-Query `attr`) Wert oben/Knöpfe darunter; Talent-Tags (Bonus-Platz) brechen um statt über den
   Rand; Münzkacheln skalieren die Zahl per `cqi` (bis 6 Stellen + Tausenderpunkt); Antippen öffnet Münzen-Rechner

@@ -75,7 +75,7 @@
   grid-area: main;
   min-width: 0; min-height: 0;
   overflow-y: auto; overflow-x: hidden;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;   /* kein iOS-Gummiband am Ende (Nutzer: Seite „hüpft“ nach schnellem Wisch) */
   -webkit-overflow-scrolling: touch;
   padding: 0.125rem 1rem 1.5rem;
   padding-left: max(1rem, env(safe-area-inset-left));
@@ -150,7 +150,7 @@
   outline: var(--hc-edge); outline-offset: -1px;
   box-shadow: var(--shadow-lg);
   display: flex; flex-direction: column; gap: 0.75rem;
-  overflow-y: auto; overscroll-behavior: contain;
+  overflow-y: auto; overscroll-behavior: none;   /* kein Gummiband, auch nicht am Ende des Fensters */
   font-size: 0.875rem; line-height: 1.4;
 }
 .nc-sheet-layer.is-phone .nc-sheet {
