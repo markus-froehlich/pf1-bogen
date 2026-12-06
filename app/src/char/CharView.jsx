@@ -265,7 +265,7 @@ export function CharView(props) {
         {sheet?.type === 'arrange' && (
           <div className="nc-sheet-body nc-gap">
             <div className="nc-sheet-titlebar"><span className="nc-sheet-title">{L ? 'Char-Tab anordnen' : 'Arrange char tab'}</span>
-              <button className="nc-btn nc-btn-ghost" onClick={close}>{L ? 'Fertig' : 'Done'}</button></div>
+              <button className="nc-icon-btn nc-edit-close" onClick={close} aria-label={L ? 'Schließen' : 'Close'} title={L ? 'Schließen' : 'Close'}><X /></button></div>
             <div className="nc-arrange">
               {charOrder.map((id, i) => (
                 <div key={id} className="nc-arrange-row">

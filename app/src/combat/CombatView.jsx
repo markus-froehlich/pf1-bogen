@@ -514,7 +514,7 @@ export function CombatView(props) {
         {editSection && (
           <div className="nc-sheet-body nc-gap nc-section-editor">
             <div className="nc-sheet-titlebar"><span className="nc-sheet-title">{LABELS[editSection][L ? 0 : 1]}</span>
-              <span className="nc-chips">{actions[editSection]}<button className="nc-btn nc-btn-ghost" onClick={() => setEditSection(null)}>{L ? 'Fertig' : 'Done'}</button></span></div>
+              <span className="nc-chips">{actions[editSection]}<button className="nc-icon-btn nc-edit-close" onClick={() => setEditSection(null)} aria-label={L ? 'Schließen' : 'Close'} title={L ? 'Schließen' : 'Close'}><X /></button></span></div>
             {sections[editSection]}
           </div>
         )}
@@ -559,7 +559,7 @@ export function CombatView(props) {
           return (
             <div className="nc-sheet-body nc-gap nc-quick">
               <div className="nc-sheet-titlebar"><span className="nc-sheet-title">{r.name}</span>
-                <button className="nc-btn nc-btn-ghost" onClick={close}>{L ? 'Fertig' : 'Done'}</button></div>
+                <button className="nc-icon-btn nc-edit-close" onClick={close} aria-label={L ? 'Schließen' : 'Close'} title={L ? 'Schließen' : 'Close'}><X /></button></div>
               <div className="nc-quick-counter">
                 <button className="nc-quick-btn" disabled={left <= 0} onClick={() => setUsed(used + 1)} aria-label={L ? 'Eins verbrauchen' : 'Use one'}><Minus /></button>
                 <span className="nc-quick-val"><b className={left === 0 ? 'is-empty' : ''}>{left}</b><small>/ {r.max}</small></span>
@@ -579,7 +579,7 @@ export function CombatView(props) {
           return (
             <div className="nc-sheet-body nc-gap nc-quick">
               <div className="nc-sheet-titlebar"><span className="nc-sheet-title">{b.name}</span>
-                <button className="nc-btn nc-btn-ghost" onClick={close}>{L ? 'Fertig' : 'Done'}</button></div>
+                <button className="nc-icon-btn nc-edit-close" onClick={close} aria-label={L ? 'Schließen' : 'Close'} title={L ? 'Schließen' : 'Close'}><X /></button></div>
               <span className="nc-quick-text">{buffSummary(b, lang) || (L ? 'Keine Boni eingetragen.' : 'No bonuses.')}</span>
               <button className="nc-row-main nc-quick-switch" aria-pressed={!!b.active}
                 onClick={() => setActiveBuffs(list => list.map(x => (x.id === b.id ? { ...x, active: !x.active } : x)))}>
@@ -597,7 +597,7 @@ export function CombatView(props) {
           return (
             <div className="nc-sheet-body nc-gap nc-quick">
               <div className="nc-sheet-titlebar"><span className="nc-sheet-title">{L ? c.de : c.en}</span>
-                <button className="nc-btn nc-btn-ghost" onClick={close}>{L ? 'Fertig' : 'Done'}</button></div>
+                <button className="nc-icon-btn nc-edit-close" onClick={close} aria-label={L ? 'Schließen' : 'Close'} title={L ? 'Schließen' : 'Close'}><X /></button></div>
               <span className="nc-quick-text">{c.effect}</span>
               <div className="nc-sheet-foot">
                 <button className="nc-btn nc-btn-secondary" onClick={() => { close(); removeCondition(c.id) }}><X />{L ? 'Zustand entfernen' : 'Remove'}</button>
@@ -621,7 +621,7 @@ export function CombatView(props) {
         {sheet?.type === 'conds' && (
           <div className="nc-sheet-body nc-gap">
             <div className="nc-sheet-titlebar"><span className="nc-sheet-title">{L ? 'Zustände' : 'Conditions'}</span>
-              <button className="nc-btn nc-btn-ghost" onClick={close}>{L ? 'Fertig' : 'Done'}</button></div>
+              <button className="nc-icon-btn nc-edit-close" onClick={close} aria-label={L ? 'Schließen' : 'Close'} title={L ? 'Schließen' : 'Close'}><X /></button></div>
             <div className="nc-chips">
               {CONDITIONS.filter(c => !c.spellEffect || conds.includes(c.id)).map(c => {
                 const on = conds.includes(c.id)
@@ -636,7 +636,7 @@ export function CombatView(props) {
         {sheet?.type === 'arrange' && (
           <div className="nc-sheet-body nc-gap">
             <div className="nc-sheet-titlebar"><span className="nc-sheet-title">{L ? 'Kampf-Tab anordnen' : 'Arrange combat tab'}</span>
-              <button className="nc-btn nc-btn-ghost" onClick={close}>{L ? 'Fertig' : 'Done'}</button></div>
+              <button className="nc-icon-btn nc-edit-close" onClick={close} aria-label={L ? 'Schließen' : 'Close'} title={L ? 'Schließen' : 'Close'}><X /></button></div>
             <div className="nc-arrange">
               {order.map((id, i) => {
                 const shut = hidden.has(id)
@@ -694,7 +694,7 @@ function HpEdit({ hp, nl, setHp, setNlDamage, attrs, baseValues, companionHd, fe
   return (
     <div className="nc-sheet-body nc-gap">
       <div className="nc-sheet-titlebar"><span className="nc-sheet-title">{L ? 'Trefferpunkte' : 'Hit points'}</span>
-        <button className="nc-btn nc-btn-ghost" onClick={onDone}>{L ? 'Fertig' : 'Done'}</button></div>
+        <button className="nc-icon-btn nc-edit-close" onClick={onDone} aria-label={L ? 'Schließen' : 'Close'} title={L ? 'Schließen' : 'Close'}><X /></button></div>
       <div className="nc-grid-2">
         {num(L ? 'Maximum' : 'Maximum', hp.max, v => setHp('max', v))}
         {num(L ? 'Aktuell' : 'Current', hp.current, v => setHp('current', v))}

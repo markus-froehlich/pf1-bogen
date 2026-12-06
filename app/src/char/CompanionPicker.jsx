@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Check, MagnifyingGlass, PawPrint, CaretRight } from '@phosphor-icons/react'
+import { Check, MagnifyingGlass, PawPrint, CaretRight, X } from '@phosphor-icons/react'
 import companionsData from '../data/animal_companions.json'
 
 const SPECIES = companionsData.companions
@@ -21,7 +21,7 @@ export function CompanionPicker({ index, ownerId, onCreate, onOpen, onClose, lan
   return (
     <div className="nc-edit">
       <div className="nc-edit-head"><span className="nc-sheet-title">{L ? 'Tiergefährte' : 'Animal companion'}</span>
-        <button className="nc-btn nc-btn-ghost" onClick={onClose}>{L ? 'Fertig' : 'Done'}</button></div>
+        <button className="nc-icon-btn nc-edit-close" onClick={onClose} aria-label={L ? 'Schließen' : 'Close'} title={L ? 'Schließen' : 'Close'}><X /></button></div>
 
       {mine.length > 0 && (
         <div className="nc-edit-field"><span className="nc-edit-label">{L ? `Deine Gefährten (${mine.length})` : `Your companions (${mine.length})`}</span>
