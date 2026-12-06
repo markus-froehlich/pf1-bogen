@@ -67,6 +67,7 @@ export default function App() {
   const [theme, setTheme] = useState(_initTheme)
   const [chromeHidden, setChromeHidden] = useState(false)
   const lastScrollY = useRef(0)
+  const chromeToggledAt = useRef(0)
   const layout = useLayout(fontScale)
   // Toast/Panels außerhalb der Hülle (Portal) richten sich nach dem Layout
   useEffect(() => { document.documentElement.dataset.layout = layout }, [layout])
@@ -110,8 +111,11 @@ export default function App() {
     lastScrollY.current = y
     if (layout !== 'phone') return
     if (y < 40) { if (chromeHidden) setChromeHidden(false); return }
-    if (y > last + 6 && !chromeHidden) setChromeHidden(true)
-    else if (y < last - 10 && chromeHidden) setChromeHidden(false)
+    // Ein-/Ausklappen ändert die Höhe des Scrollbereichs; am Seitenende rutscht scrollTop dadurch zurück –
+    // das ist kein Hochscrollen. Kurz nach dem Umschalten Richtungswechsel ignorieren (Klapp-Animation 250 ms).
+    if (Date.now() - chromeToggledAt.current < 350) return
+    if (y > last + 6 && !chromeHidden) { chromeToggledAt.current = Date.now(); setChromeHidden(true) }
+    else if (y < last - 10 && chromeHidden) { chromeToggledAt.current = Date.now(); setChromeHidden(false) }
   }
 
   function applyFont(scale) {
