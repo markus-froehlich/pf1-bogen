@@ -120,10 +120,20 @@ export function CombatView(props) {
   const deltas = useDeltas(rulesChar, attrs, combat, baseValues, buffTotals)
   const speed = computeSpeed(rulesChar, { hbRaces, encumbranceTier, applyCarryMovement })
   const bdCtx = { char: rulesChar, attrs, combat, baseValues, lang }
+  const [condMode, setCondMode] = useState('active')
   const conds = char.conditions ?? []
   const buffs = char.active_buffs ?? []
   const resources = char.resources ?? []
   const attacks = weaponRows({ char: rulesChar, attrs, baseValues, condMods, buffTotals, weaponMap, companionAttacks, deltas, lang })
+  const pinned = char.cond_pinned ?? []   // Zustände, die in der Übersicht immer als Kachel stehen (an/aus per Antippen)
+  const toggleCondition = id => {
+    const prev = conds
+    const c = CONDITIONS.find(x => x.id === id)
+    const on = !conds.includes(id)
+    setConditions(list => (on ? [...list, id] : list.filter(x => x !== id)))
+    const name = c ? (L ? c.de : c.en) : id
+    toast(on ? (L ? `${name} aktiv` : `${name} active`) : (L ? `${name} aus` : `${name} off`), { undo: () => setConditions(() => prev) })
+  }
   const removeCondition = id => {
     const prev = conds
     const c = CONDITIONS.find(x => x.id === id)
@@ -246,7 +256,10 @@ export function CombatView(props) {
     move: [val('walk', L ? 'Grund' : 'Base', speed.speed != null ? `${speed.speed} m` : '—'),
       ...[['speed_fly', L ? 'Fliegen' : 'Fly'], ['speed_swim', L ? 'Schwimmen' : 'Swim'], ['speed_climb', L ? 'Klettern' : 'Climb'], ['speed_burrow', L ? 'Graben' : 'Burrow']]
         .filter(([k]) => misc[k]).map(([k, n]) => val(k, n, `${misc[k]} m`))],
-    cond: [...conds.map(id => ({ key: id, label: CONDITIONS.find(c => c.id === id)?.[L ? 'de' : 'en'] ?? id, tone: 'cond', onClick: () => setSheet({ type: 'qcond', id }) })),
+    cond: [...[...pinned, ...conds.filter(id => !pinned.includes(id))].map(id => {
+      const on = conds.includes(id)
+      return { key: id, label: CONDITIONS.find(c => c.id === id)?.[L ? 'de' : 'en'] ?? id, tone: on ? 'cond' : 'off', pressed: on, onClick: () => toggleCondition(id) }
+    }),
       { key: '__add', label: L ? 'Zustand' : 'Condition', icon: <Plus />, tone: 'add', onClick: () => setSheet({ type: 'conds' }) }],
     buff: buffs.length ? buffs.map(b => ({
       key: b.id, label: b.name, tone: b.active ? 'buff' : 'off', pressed: !!b.active, onClick: () => {
@@ -624,14 +637,29 @@ export function CombatView(props) {
           <div className="nc-sheet-body nc-gap">
             <div className="nc-sheet-titlebar"><span className="nc-sheet-title">{L ? 'Zustände' : 'Conditions'}</span>
               <button className="nc-icon-btn nc-edit-close" onClick={close} aria-label={L ? 'Schließen' : 'Close'} title={L ? 'Schließen' : 'Close'}><X /></button></div>
-            <div className="nc-chips">
-              {CONDITIONS.filter(c => !c.spellEffect || conds.includes(c.id)).map(c => {
-                const on = conds.includes(c.id)
-                return <button key={c.id} className={`nc-chip nc-chip-cond ${on ? 'is-on' : ''}`} aria-pressed={on}
-                  onClick={() => setConditions(list => (on ? list.filter(x => x !== c.id) : [...list, c.id]))}>{L ? c.de : c.en}</button>
-              })}
-            </div>
-            <span className="nc-hint">{L ? 'Aktive Zustände fließen direkt in RK, Angriff, Rettungswürfe, Initiative und Fertigkeiten ein.' : 'Active conditions feed directly into AC, attacks, saves, initiative and skills.'}</span>
+            {update && <div className="nc-seg is-full" role="group">
+              <button className={`nc-seg-opt ${condMode === 'active' ? 'is-on' : ''}`} aria-pressed={condMode === 'active'} onClick={() => setCondMode('active')}>{L ? 'Aktiv' : 'Active'}</button>
+              <button className={`nc-seg-opt ${condMode === 'pin' ? 'is-on' : ''}`} aria-pressed={condMode === 'pin'} onClick={() => setCondMode('pin')}>{L ? 'In Übersicht' : 'In overview'}</button>
+            </div>}
+            {condMode === 'pin' && update ? (<>
+              <div className="nc-chips">
+                {CONDITIONS.filter(c => !c.spellEffect || pinned.includes(c.id)).map(c => {
+                  const on = pinned.includes(c.id)
+                  return <button key={c.id} className={`nc-chip ${on ? 'is-on' : ''}`} aria-pressed={on}
+                    onClick={() => update({ cond_pinned: on ? pinned.filter(x => x !== c.id) : [...pinned, c.id] })}>{L ? c.de : c.en}</button>
+                })}
+              </div>
+              <span className="nc-hint">{L ? 'Gewählte Zustände stehen in der Übersicht immer als Kachel – Antippen schaltet sie an und aus. Aktive Zustände erscheinen dort ohnehin.' : 'Chosen conditions always show as tiles in the overview – tap to toggle.'}</span>
+            </>) : (<>
+              <div className="nc-chips">
+                {CONDITIONS.filter(c => !c.spellEffect || conds.includes(c.id)).map(c => {
+                  const on = conds.includes(c.id)
+                  return <button key={c.id} className={`nc-chip nc-chip-cond ${on ? 'is-on' : ''}`} aria-pressed={on}
+                    onClick={() => setConditions(list => (on ? list.filter(x => x !== c.id) : [...list, c.id]))}>{L ? c.de : c.en}</button>
+                })}
+              </div>
+              <span className="nc-hint">{L ? 'Aktive Zustände fließen direkt in RK, Angriff, Rettungswürfe, Initiative und Fertigkeiten ein.' : 'Active conditions feed directly into AC, attacks, saves, initiative and skills.'}</span>
+            </>)}
             {CONDITIONS.some(c => c.spellEffect && conds.includes(c.id)) && <span className="nc-hint">{L ? 'Gehetzt, Verlangsamt und Gesegnet sind im GRW Zaubereffekte (Hast, Verlangsamen, Segnen) – bitte als Buff anlegen und hier abwählen.' : 'Hasted/slowed/blessed are spell effects – use the buff templates.'}</span>}
           </div>
         )}
