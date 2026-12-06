@@ -335,8 +335,14 @@
 .nc-sum-chip.is-cond-bonus { background: transparent; outline: 1px dashed var(--color-neutral-700); outline-offset: -1px; } .nc-sum-chip.is-cond-bonus b { color: var(--color-accent-200); }
 /* Bedingte Boni (Aufschlüsselung) */
 .nc-cond-bonus { display: flex; flex-direction: column; gap: 0.5rem; }
-.nc-cond-bonus-row { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0 0.25rem 0 0.75rem; border-radius: var(--radius-md); outline: 1px dashed var(--color-neutral-700); outline-offset: -1px; }
+.nc-cond-bonus-row { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0.375rem 0.25rem 0.375rem 0.75rem; border-radius: var(--radius-md); outline: 1px dashed var(--color-neutral-700); outline-offset: -1px; }
 .nc-cond-bonus-row b { font-variant-numeric: tabular-nums; color: var(--color-accent-200); min-width: 2rem; }
 .nc-cond-bonus-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .nc-cond-bonus-add { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .nc-cond-bonus-add .nc-input { flex: 1 1 10rem; min-width: 0; }
+/* RK-Einträge: Schalter RK · Ber. · Fuß in eigener Zeile unter Wert und Text */
+.nc-cond-ac-row { flex-wrap: wrap; row-gap: 0; padding-bottom: 0.375rem; }
+.nc-cond-ac-row > .nc-cond-ac { flex-basis: 100%; padding-left: 2.625rem; }
+.nc-cond-ac .nc-chip { min-width: 3.5rem; }
+.nc-cond-ac .nc-chip[aria-disabled] { cursor: default; }
+.nc-cond-ac-edit { align-self: flex-start; }

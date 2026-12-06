@@ -9,8 +9,8 @@ import { computeAttributes, computeCombat, resolveGearItem } from '../engine/ind
 import { computeWeaponAttack, weaponStrMult, weaponCategory } from '../engine/weapons.js'
 import { BUFF_STATS, BUFF_TYPES, suppressedTargets } from '../engine/buffs.js'
 import { hasToughness } from '../engine/combat.js'
-import { targetForBd, targetLabel } from '../engine/condBonuses.js'
-import { CondBonusEditor } from './CondBonusEditor.jsx'
+import { targetForBd, targetLabel, acOf, acLabel, AC_KEYS } from '../engine/condBonuses.js'
+import { CondBonusEditor, CondBonusAcEditor, CondBonusAcList } from './CondBonusEditor.jsx'
 import { classLabel } from '../engine/classes.js'
 import { CONDITIONS, CONFUSED_TABLE } from '../components/ConditionsPanel.jsx'
 import { Sheet } from '../shell/Sheet.jsx'
@@ -209,9 +209,10 @@ export function CombatView(props) {
     tone: tags?.cond < 0 ? 'down' : tags?.buff > 0 ? 'up' : tags?.cond > 0 ? 'up' : tags?.buff < 0 ? 'down' : '' })
   // bedingte Boni als gestrichelte Kacheln: Tipp öffnet die Aufschlüsselung (Regeln: Erklärung als Hinweis)
   const BD_FOR = { fort: 'fort', ref: 'ref', will: 'will', rk: 'rk', init: 'init', kmb: 'kmb', kmv: 'kmv' }
+  // RK-Einträge zeigen, wofür sie gelten (z. B. „RK/Ber." oder „Fuß") und öffnen die erste passende Aufschlüsselung
   const condChips = targets => condBonuses.filter(e => targets.includes(e.target)).map(e => ({
-    key: `cb:${e.id}`, label: `${targetLabel(e.target, L)} ${e.text}`, value: sg(Number(e.value) || 0), tone: 'cond-bonus',
-    onClick: e.info ? () => toast(e.info) : BD_FOR[e.target] ? openBd(BD_FOR[e.target]) : (attacks[0] ? openBd(attacks[0].key) : undefined),
+    key: `cb:${e.id}`, label: `${e.target === 'rk' ? acLabel(e, L) : targetLabel(e.target, L)} ${e.text}`, value: sg(Number(e.value) || 0), tone: 'cond-bonus',
+    onClick: e.info ? () => toast(e.info) : e.target === 'rk' ? openBd(acOf(e)[0]) : BD_FOR[e.target] ? openBd(BD_FOR[e.target]) : (attacks[0] ? openBd(attacks[0].key) : undefined),
   }))
   const summaries = {
     hp: [
@@ -365,6 +366,7 @@ export function CombatView(props) {
       </div>
       <DefenseSection char={rulesChar} setCombatMisc={setCombatMisc} hbRaces={hbRaces} lang={lang}
         gearItems={gearItems} onEditGear={index => setSheet({ type: 'gear', index })} />
+      {update && <CondBonusAcEditor all={condBonuses} manual={char.cond_bonuses ?? []} onChange={list => update({ cond_bonuses: list })} lang={lang} />}
     </>),
     move: <MovementSection char={rulesChar} setCombatMisc={setCombatMisc} speed={speed} lang={lang} />,
     cond: (
@@ -603,7 +605,12 @@ export function CombatView(props) {
         })()}
         {sheet?.type === 'bd' && (<>
           <BreakdownSheet bd={bd} misc={misc} onMisc={(k, v) => setCombatMisc(k, v)} lang={lang} />
-          {update && targetForBd(sheet.key) && (
+          {/* RK-Werte: nur lesen, Eintragen im Verteidigungs-Fenster (ein Ort für RK/Ber./Fuß) */}
+          {update && AC_KEYS.includes(sheet.key) && (
+            <CondBonusAcList target={sheet.key} all={condBonuses} lang={lang}
+              onEdit={editSection === 'def' ? close : () => { close(); setEditSection('def') }} />
+          )}
+          {update && targetForBd(sheet.key) && !AC_KEYS.includes(sheet.key) && (
             <CondBonusEditor target={targetForBd(sheet.key)} all={condBonuses} manual={char.cond_bonuses ?? []}
               onChange={list => update({ cond_bonuses: list })} lang={lang} />
           )}
