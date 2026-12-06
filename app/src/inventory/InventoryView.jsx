@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, X, ArrowsLeftRight, Package } from '@phosphor-icons/react'
+import { Plus, Minus, X, ArrowsLeftRight, Package } from '@phosphor-icons/react'
 import { Sheet } from '../shell/Sheet.jsx'
 import { useToast } from '../shell/toastContext.js'
 import { EditSheet, TextField, NumField, Field } from '../combat/EditSheet.jsx'
@@ -60,6 +60,42 @@ function Converter({ lang }) {
   )
 }
 
+/** Münzen-Rechner: Betrag dazu/abziehen (nie unter 0) oder Bestand direkt setzen. */
+function CoinCalc({ k, have, onApply, lang }) {
+  const L = lang === 'de'
+  const lbl = COIN_LABEL[L ? 'de' : 'en'][k]
+  const [amt, setAmt] = useState('')
+  const [setTo, setSetTo] = useState('')
+  const num = s => parseInt(String(s).replace(/\D/g, ''), 10) || 0
+  const v = num(amt)
+  const tooMuch = v > have
+  return (
+    <div className={`nc-edit nc-coin-calc is-${k}`}>
+      <div className="nc-edit-head"><span className="nc-sheet-title">{L ? `${COIN_NAME[k][0]}münzen` : `${COIN_NAME[k][1]} pieces`}</span></div>
+      <div className="nc-coin-calc-now">
+        <span className="nc-coin-calc-big">{fmt(have, 0)}</span><span className="nc-coin-calc-unit">{lbl}</span>
+      </div>
+      <Field label={L ? 'Betrag' : 'Amount'}>
+        <input className="nc-input" inputMode="numeric" value={amt} placeholder="0" aria-label={L ? 'Betrag' : 'Amount'}
+          onChange={e => setAmt(e.target.value.replace(/\D/g, ''))}
+          onKeyDown={e => { if (e.key === 'Enter' && v > 0) onApply(have + v, `+${fmt(v, 0)} ${lbl}`) }} />
+      </Field>
+      <div className="nc-coin-calc-actions">
+        <button className="nc-btn nc-btn-secondary" disabled={!v || tooMuch} onClick={() => onApply(have - v, `−${fmt(v, 0)} ${lbl}`)}><Minus />{L ? 'Abziehen' : 'Subtract'}</button>
+        <button className="nc-btn nc-btn-primary" disabled={!v} onClick={() => onApply(have + v, `+${fmt(v, 0)} ${lbl}`)}><Plus />{L ? 'Dazu' : 'Add'}</button>
+      </div>
+      {tooMuch && <span className="nc-hint nc-neg">{L ? `Nicht genug: nur ${fmt(have, 0)} ${lbl} vorhanden.` : `Not enough: only ${fmt(have, 0)} ${lbl}.`}</span>}
+      <Field label={L ? 'Bestand setzen' : 'Set amount'} hint={L ? 'Ersetzt den Bestand durch den eingegebenen Wert.' : 'Replaces the current amount.'}>
+        <form className="nc-coin-calc-set" onSubmit={e => { e.preventDefault(); if (setTo !== '') onApply(num(setTo), `${lbl} = ${fmt(num(setTo), 0)}`) }}>
+          <input className="nc-input" inputMode="numeric" value={setTo} placeholder={String(have)} aria-label={L ? 'Neuer Bestand' : 'New amount'}
+            onChange={e => setSetTo(e.target.value.replace(/\D/g, ''))} />
+          <button type="submit" className="nc-btn nc-btn-secondary" disabled={setTo === ''}>{L ? 'Setzen' : 'Set'}</button>
+        </form>
+      </Field>
+    </div>
+  )
+}
+
 export function InventoryView({ char, setInventory, setMagicSlots, carryThresholds, lang, layout }) {
   const L = lang === 'de'
   const toast = useToast()
@@ -76,7 +112,14 @@ export function InventoryView({ char, setInventory, setMagicSlots, carryThreshol
   const itemsGp = items.reduce((s, it) => s + (Number(it.gp) || 0) * (Number(it.qty) || 1), 0)
   const close = () => setSheet(null)
 
-  const setCoin = (k, raw) => setInventory(prev => ({ ...prev, coins: { ...(prev.coins ?? {}), [k]: Math.max(0, parseInt(String(raw).replace(/\D/g, ''), 10) || 0) } }))
+  const setCoin = (k, n) => setInventory(prev => ({ ...prev, coins: { ...(prev.coins ?? {}), [k]: Math.max(0, Math.floor(Number(n) || 0)) } }))
+  // Münzen-Rechner: verrechnen, Sheet schließen, Rückgängig per Toast
+  const applyCoin = (k, n, what) => {
+    const prev = Number(coins[k]) || 0
+    const next = Math.max(0, Math.floor(Number(n) || 0))
+    setCoin(k, next); close()
+    if (next !== prev) toast(`${what} → ${fmt(next, 0)} ${lbl[k]}`, { undo: () => setCoin(k, prev) })
+  }
   const saveItem = it => { setInventory(prev => { const list = prev.items ?? []; return { ...prev, items: list.some(x => x.id === it.id) ? list.map(x => (x.id === it.id ? it : x)) : [...list, it] } }); close() }
   const removeItem = id => {
     const prev = items
@@ -106,11 +149,11 @@ export function InventoryView({ char, setInventory, setMagicSlots, carryThreshol
         <span className="nc-spell-block-title">{L ? 'Münzen' : 'Coins'}</span>
         <div className="nc-coin-grid">
           {COINS.map(k => (
-            <label key={k} className={`nc-coin is-${k}`}>
-              <span className="nc-coin-label" title={COIN_NAME[k][L ? 0 : 1]}>{lbl[k]}</span>
-              <input className="nc-coin-input" inputMode="numeric" value={String(coins[k] ?? 0)} onChange={e => setCoin(k, e.target.value)}
-                onFocus={e => e.target.select()} aria-label={COIN_NAME[k][L ? 0 : 1]} />
-            </label>
+            <button key={k} className={`nc-coin is-${k}`} onClick={() => setSheet({ type: 'coin', k })}
+              aria-label={`${COIN_NAME[k][L ? 0 : 1]}: ${fmt(coins[k] ?? 0, 0)} – ${L ? 'verrechnen' : 'adjust'}`}>
+              <span className="nc-coin-label">{lbl[k]}</span>
+              <span className="nc-coin-val" style={{ '--len': fmt(coins[k] ?? 0, 0).length }}>{fmt(coins[k] ?? 0, 0)}</span>
+            </button>
           ))}
         </div>
         <div className="nc-inv-coin-foot">
@@ -186,6 +229,7 @@ export function InventoryView({ char, setInventory, setMagicSlots, carryThreshol
       <Sheet open={!!sheet} onClose={close} layout={layout} label={L ? 'Inventar' : 'Inventory'}>
         {sheet?.type === 'item' && <ItemEditor key={sheet.id ?? 'new'} item={items.find(x => x.id === sheet.id) ?? null} onSave={saveItem} onDelete={removeItem} onClose={close} lang={lang} />}
         {sheet?.type === 'conv' && <Converter lang={lang} />}
+        {sheet?.type === 'coin' && <CoinCalc key={sheet.k} k={sheet.k} have={Number(coins[sheet.k]) || 0} onApply={(n, what) => applyCoin(sheet.k, n, what)} lang={lang} />}
       </Sheet>
     </div>
   )

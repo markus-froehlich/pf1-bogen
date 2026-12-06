@@ -63,6 +63,10 @@ Vorgabe: `docs/design/mobile_redesign/` (README = Spec, AUFTRAG = Arbeitsauftrag
 - **Bedingte RK-Boni je Wert (2026-12-06):** RK-Einträge haben `ac` (Teilmenge rk/touch/flat; ohne `ac` und beim Neuanlegen = alle drei, Nutzerwunsch);
   Eintragen nur im Verteidigungs-Fenster (Schalter RK · Ber. · Fuß), Aufschlüsselungen RK/Ber./Fuß zeigen nur passende Einträge.
   Fallengespür: Barbar ohne Bonusart (GRW S. 34, alle drei), Schurke Ausweichbonus (GRW S. 79, RK + Ber.).
+- **2026-12-06 (XL-Fixes + Münzen-Rechner):** Attribut-Stepper: Knöpfe fest 44px, Wert nimmt den Rest, bei zu
+  schmaler Kachel (Container-Query `attr`) Wert oben/Knöpfe darunter; Talent-Tags (Bonus-Platz) brechen um statt über den
+  Rand; Münzkacheln skalieren die Zahl per `cqi` (bis 6 Stellen + Tausenderpunkt); Antippen öffnet Münzen-Rechner
+  (Betrag „− Abziehen“/„+ Dazu“, nie unter 0, „Bestand setzen“, Toast mit Rückgängig; `char.inventory.coins` unverändert).
 - **Ideen für später:** Talent-Boni automatisch erkennen (Verbesserte Initiative auch als „Verb. Initiative K“,
   Große Zähigkeit, Blitzschnelle Reflexe, Eiserner Wille; mit Schutz vor Doppelzählung bei händischen
   „Sonstiges“-Werten/Buffs) – Nutzer trägt vorerst händisch ein (2026-10-11); eigene Ansichten/Vorlagen am Desktop; Kacheln für Zauber-Tab/Inventar

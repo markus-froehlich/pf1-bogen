@@ -8,10 +8,10 @@
   display: flex; flex-direction: column; align-items: center; gap: 0.125rem; padding: 0.5rem 0.25rem; min-width: 0;
   background: var(--color-surface); border-radius: var(--radius-md); outline: var(--hc-edge); outline-offset: -1px; border-top: 2px solid var(--coin);
 }
-.nc-coin.is-pp { --coin: oklch(0.82 0.03 250); }
-.nc-coin.is-gp { --coin: oklch(0.8 0.1 85); }
-.nc-coin.is-sp { --coin: oklch(0.75 0.01 250); }
-.nc-coin.is-cp { --coin: oklch(0.66 0.1 50); }
+.nc-coin.is-pp, .nc-coin-calc.is-pp { --coin: oklch(0.82 0.03 250); }
+.nc-coin.is-gp, .nc-coin-calc.is-gp { --coin: oklch(0.8 0.1 85); }
+.nc-coin.is-sp, .nc-coin-calc.is-sp { --coin: oklch(0.75 0.01 250); }
+.nc-coin.is-cp, .nc-coin-calc.is-cp { --coin: oklch(0.66 0.1 50); }
 .nc-coin-label { font-size: 0.75rem; letter-spacing: 0.06em; color: var(--coin); font-weight: 500; }
 .nc-coin-input, .nc-coin-conv {
   width: 100%; min-width: 0; text-align: center; font-size: max(16px, 1.25rem); font-weight: 500; font-variant-numeric: tabular-nums;
@@ -19,6 +19,27 @@
 }
 .nc-coin-conv { display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; font-size: 1rem; }
 .nc-coin-input:focus { outline: 1px solid var(--color-accent); background: var(--color-bg); }
+/* Kachel = Knopf → öffnet den Münzen-Rechner; Zahl skaliert mit der Kachelbreite (bis 6–7 Stellen ohne Überlauf) */
+button.nc-coin { color: inherit; font: inherit; border-left: 0; border-right: 0; border-bottom: 0; cursor: pointer; container: coin / inline-size; min-height: 2.75rem; }
+button.nc-coin:active { background: var(--color-neutral-800); }
+@media (hover: hover) and (pointer: fine) { button.nc-coin:hover { background: var(--color-neutral-900); } }
+.nc-coin-val {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 2.75rem; padding: 0 0.125rem;
+  /* --len = Zeichenzahl; Ziffer ≈ 0,6 em → passt in ~90 % der Kachel */
+  font-size: min(1.375rem, calc(150cqi / max(var(--len, 4), 3))); font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.15;
+  white-space: nowrap; overflow-wrap: normal;
+}
+
+/* Münzen-Rechner (Sheet) */
+.nc-coin-calc-now { display: flex; align-items: baseline; justify-content: center; gap: 0.5rem; flex-wrap: wrap; padding: 0.25rem 0 0.5rem; }
+.nc-coin-calc-big { font-size: 2.25rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-width: 0; text-align: center; }
+.nc-coin-calc-unit { font-size: 1rem; color: var(--coin, var(--color-neutral-300)); font-weight: 500; }
+.nc-coin-calc input.nc-input { font-size: max(16px, 1.25rem); text-align: center; font-variant-numeric: tabular-nums; }
+.nc-coin-calc-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.nc-coin-calc-actions .nc-btn { justify-content: center; min-height: 2.75rem; white-space: normal; }
+.nc-coin-calc-set { display: flex; gap: 0.5rem; align-items: stretch; }
+.nc-coin-calc-set .nc-input { flex: 1 1 0; min-width: 0; }
+.nc-coin-calc-set .nc-btn { flex: none; min-height: 2.75rem; }
 .nc-inv-coin-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
 
 /* Traglast */

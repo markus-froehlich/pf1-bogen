@@ -80,5 +80,8 @@
 /* Automatisch / Bonus-Platz an der Talent-Karte */
 .nc-feat-slot { font-size: 0.6875rem; padding: 0.125rem 0.5rem; border-radius: 6px; flex: none; border: 1px solid var(--color-accent-700); color: var(--color-accent-200); }
 .nc-feat-slot.is-auto { background: var(--color-accent-900); border-color: transparent; }
+/* Tags umbrechen in der Kartenspalte statt über den Rand zu ragen (XL: lange Bonus-Platz-Namen); Link-Icon behält Platz */
+.nc-feat-type, .nc-feat-slot { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: break-word; line-height: 1.35; }
+.nc-feat-row > .nc-icon-btn { flex: none; }
 .nc-feat-row.is-virtual .nc-feat-name { color: var(--color-neutral-200); }
 .nc-skill-cond-tag { color: var(--color-accent-200); }
