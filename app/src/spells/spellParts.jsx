@@ -89,14 +89,16 @@ export function WandsCard({ wands, setWands, onEdit, lang }) {
   )
 }
 
-export function WandEditor({ wand, onSave, onDelete, onClose, lang }) {
+export function WandEditor({ wand, onSave, onDelete, onClose, snapshot, lang }) {
   const L = lang === 'de'
   const [d, setD] = useState(() => wand ? { ...wand } : { id: Math.random().toString(36).slice(2, 9), name: '', max_charges: 50, charges: 50, notes: '' })
   const set = p => setD(prev => ({ ...prev, ...p }))
+  const name = d.name.trim() || wand?.name || ''   // leerer Name beim Bearbeiten → alter Name bleibt
+  const max = Math.max(1, Number(d.max_charges) || 1)
   return (
     <EditSheet lang={lang} title={wand ? (L ? 'Zauberstab bearbeiten' : 'Edit wand') : (L ? 'Zauberstab anlegen' : 'Add wand')}
-      onDelete={wand ? () => onDelete(wand.id) : null} onCancel={onClose} saveDisabled={!d.name.trim()}
-      onSave={() => { const max = Math.max(1, Number(d.max_charges) || 1); onSave({ ...d, name: d.name.trim(), max_charges: max, charges: Math.min(max, Number(d.charges) || 0) }) }}>
+      onDelete={wand ? () => onDelete(wand.id) : null} onClose={onClose} isNew={!wand} snapshot={snapshot} onSave={onSave} valid={!!name} name={name}
+      value={{ ...d, name, max_charges: max, charges: Math.min(max, Number(d.charges) || 0) }}>
       <TextField label="Name" value={d.name} onChange={v => set({ name: v })} placeholder={L ? 'z. B. Zauberstab: Leichte Wunden heilen' : 'e.g. Wand of Cure Light Wounds'} />
       <NumField label={L ? 'Ladungen maximal' : 'Max charges'} value={d.max_charges} onChange={v => set({ max_charges: v })} min={1} max={50} />
       <NumField label={L ? 'Ladungen aktuell' : 'Charges left'} value={d.charges} onChange={v => set({ charges: v })} min={0} max={Math.max(1, Number(d.max_charges) || 1)} />

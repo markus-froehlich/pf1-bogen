@@ -71,6 +71,7 @@ Vorgabe: `docs/design/mobile_redesign/` (README = Spec, AUFTRAG = Arbeitsauftrag
 - **Notizen an Ausrüstung/Waffen (2026-12-06):** mehrzeiliges Feld „Notiz“ (`notes`) bei allen Ausrüstungsarten und Waffen
   (Waffen nutzen ihr bisheriges `notes` weiter); `note` bleibt „Wirkung“ bei Ring/Sonstiges. Erste Zeile als Untertitel in den
   Listen „Verteidigung“/„Angriffe“, Volltext in der Druckansicht. Alle `TextField area` wachsen beim Tippen mit (bis 70vh).
+- **Autosave in Bearbeiten-Fenstern (2026-12-06):** `EditSheet` ohne Abbrechen/Speichern; bestehende Einträge werden entprellt sofort geschrieben (auch bei App-Wechsel), neue beim Schließen angelegt (Wischen/Hintergrund/Esc/✕), Toast „… gespeichert/angelegt“ mit Rückgängig (`snapshot`, `combat/listSnapshot.js`), leer → nichts, ohne Name → „Nicht angelegt – …“.
 - **Ideen für später:** Talent-Boni automatisch erkennen (Verbesserte Initiative auch als „Verb. Initiative K“,
   Große Zähigkeit, Blitzschnelle Reflexe, Eiserner Wille; mit Schutz vor Doppelzählung bei händischen
   „Sonstiges“-Werten/Buffs) – Nutzer trägt vorerst händisch ein (2026-10-11); eigene Ansichten/Vorlagen am Desktop; Kacheln für Zauber-Tab/Inventar

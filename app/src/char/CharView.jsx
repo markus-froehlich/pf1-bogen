@@ -322,12 +322,12 @@ function IdentityEditor({ char, races, setMeta, setBio, lang, onClose }) {
   const traits = TRAITS[d.race] ?? []
   const [showTraits, setShowTraits] = useState(false)
   return (
-    <EditSheet lang={lang} title={L ? 'Grunddaten' : 'Basics'} onCancel={onClose}
+    <EditSheet lang={lang} title={L ? 'Grunddaten' : 'Basics'} onClose={onClose} value={d}
+      snapshot={() => { const m = char.meta, b = bio; return () => { setMeta('name', m.name ?? ''); setMeta('player', m.player ?? ''); setMeta('race', m.race ?? ''); setBio('alignment', b.alignment ?? ''); setBio('deity', b.deity ?? ''); setBio('campaign', b.campaign ?? '') } }}
       preview={race ? `${race.name?.de} · ${race.size?.de ?? ''} · ${race.speed_m?.unarmored ?? '—'} m · ${race.ability_mods_text?.de ?? ''}${race.extra_skill_points_per_level ? ` · +${race.extra_skill_points_per_level} FP/Stufe` : ''}` : ''}
-      onSave={() => {
-        setMeta('name', d.name); setMeta('player', d.player); setMeta('race', d.race)
-        setBio('alignment', d.alignment); setBio('deity', d.deity); setBio('campaign', d.campaign)
-        onClose()
+      onSave={v => {
+        setMeta('name', v.name); setMeta('player', v.player); setMeta('race', v.race)
+        setBio('alignment', v.alignment); setBio('deity', v.deity); setBio('campaign', v.campaign)
       }}>
       <TextField label={L ? 'Charaktername' : 'Character name'} value={d.name} onChange={v => set({ name: v })} placeholder={L ? 'z. B. Thorwald Eisenfaust' : 'e.g. Thorwald'} />
       <TextField label={L ? 'Spielende Person' : 'Player'} value={d.player} onChange={v => set({ player: v })} />
@@ -354,8 +354,9 @@ function PersonEditor({ bio, setBio, lang, onClose }) {
   const [d, setD] = useState(() => Object.fromEntries(keys.map(k => [k, bio[k] ?? ''])))
   const set = (k, v) => setD(prev => ({ ...prev, [k]: v }))
   return (
-    <EditSheet lang={lang} title={L ? 'Person' : 'Person'} onCancel={onClose}
-      onSave={() => { keys.forEach(k => { if ((bio[k] ?? '') !== d[k]) setBio(k, d[k]) }); onClose() }}>
+    <EditSheet lang={lang} title={L ? 'Person' : 'Person'} onClose={onClose} value={d}
+      snapshot={() => { const prev = Object.fromEntries(keys.map(k => [k, bio[k] ?? ''])); return () => keys.forEach(k => setBio(k, prev[k])) }}
+      onSave={v => keys.forEach(k => { if ((bio[k] ?? '') !== v[k]) setBio(k, v[k]) })}>
       <div className="nc-grid-2">
         <TextField label={L ? 'Geschlecht' : 'Gender'} value={d.gender} onChange={v => set('gender', v)} />
         <TextField label={L ? 'Alter' : 'Age'} value={d.age} onChange={v => set('age', v)} />
@@ -382,14 +383,15 @@ function ClassEditor({ char, idx, classMap, hbClasses, setMeta, onRemove, lang, 
   const prof = classProfile(cls, lang)
   return (
     <EditSheet lang={lang} title={cur.id ? `${cls?.name?.de ?? cur.id}` : (idx === 0 ? (L ? 'Klasse wählen' : 'Choose class') : (L ? 'Weitere Klasse' : 'Add class'))}
-      onDelete={onRemove} onCancel={onClose} saveDisabled={!d.id} saveHint={L ? 'Bitte eine Klasse wählen.' : 'Choose a class.'}
+      onDelete={onRemove} onClose={onClose} isNew={!cur.id} valid={!!d.id} missing={L ? 'keine Klasse gewählt' : 'no class picked'} value={d}
+      name={cls?.name?.de ?? (L ? 'Klasse' : 'Class')}
+      snapshot={() => { const prevC = char.meta.classes ?? [], prevD = char.meta.domains ?? []; return () => { setMeta('classes', prevC); setMeta('domains', prevD) } }}
       preview={cls ? `${cls.name?.de} ${d.level} · ${prof.text}` : ''}
-      onSave={() => {
+      onSave={v => {
         const classes = [...(char.meta.classes ?? []).filter(c => c.id)]
-        classes[Math.min(idx, classes.length)] = { ...(classes[idx] ?? {}), id: d.id, level: d.level, archetypes: d.archetypes }
+        classes[Math.min(idx, classes.length)] = { ...(classes[idx] ?? {}), id: v.id, level: v.level, archetypes: v.archetypes }
         setMeta('classes', classes)
-        if (maxDomains(d.id)) setMeta('domains', d.domains)
-        onClose()
+        if (maxDomains(v.id)) setMeta('domains', v.domains)
       }}>
       <SearchPick label={L ? `Klasse (${all.length})` : `Class (${all.length})`} items={all.map(c => ({ id: c.id, label: c.name?.de ?? c.id, c }))} selectedId={d.id}
         onPick={i => set({ id: i.id, archetypes: [] })} placeholder={cls?.name?.de ?? (L ? 'Klasse suchen …' : 'Search class …')} max={10}

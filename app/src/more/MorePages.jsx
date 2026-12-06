@@ -8,6 +8,7 @@ import { RefLink } from '../components/RefLink.jsx'
 import { Sheet } from '../shell/Sheet.jsx'
 import { useToast } from '../shell/toastContext.js'
 import { EditSheet, TextField, ChipsField, Field } from '../combat/EditSheet.jsx'
+import { listSnapshot } from '../combat/listSnapshot.js'
 import { ListCard } from '../combat/ui.jsx'
 import './more.css'
 
@@ -39,7 +40,8 @@ function useCrud(list, setList, label, L) {
   return {
     edit, open: id => setEdit(id), close: () => setEdit(undefined),
     current: edit ? list.find(x => x.id === edit) ?? null : null,
-    save: item => { setList(prev => (prev.some(x => x.id === item.id) ? prev.map(x => (x.id === item.id ? item : x)) : [...prev, item])); setEdit(undefined) },
+    save: item => setList(prev => (prev.some(x => x.id === item.id) ? prev.map(x => (x.id === item.id ? item : x)) : [...prev, item])),
+    snapshot: listSnapshot(list, setList),
     remove: id => {
       const prev = list
       const it = list.find(x => x.id === id)
@@ -72,13 +74,14 @@ export function NotesPage({ char, setNotes, lang }) {
   )
 }
 
-function ContactEditor({ item, onSave, onDelete, onClose, lang }) {
+function ContactEditor({ item, onSave, onDelete, onClose, snapshot, lang }) {
   const L = lang === 'de'
   const [d, setD] = useState(() => item ? { ...item } : { id: genId(), name: '', race: '', relation: '', notes: '' })
   const set = p => setD(prev => ({ ...prev, ...p }))
   return (
     <EditSheet lang={lang} title={item ? (L ? 'Kontakt bearbeiten' : 'Edit contact') : (L ? 'Kontakt anlegen' : 'Add contact')}
-      onDelete={item ? () => onDelete(item.id) : null} onCancel={onClose} saveDisabled={!d.name.trim()} onSave={() => onSave({ ...d, name: d.name.trim() })}>
+      onDelete={item ? () => onDelete(item.id) : null} onClose={onClose} isNew={!item} snapshot={snapshot} onSave={onSave}
+      valid={!!(d.name.trim() || item?.name)} name={d.name.trim() || item?.name || ''} value={{ ...d, name: d.name.trim() || item?.name || '' }}>
       <TextField label="Name" value={d.name} onChange={v => set({ name: v })} placeholder={L ? 'Name des NSC' : 'NPC name'} />
       <TextField label={L ? 'Volk / Typ' : 'Race / type'} value={d.race} onChange={v => set({ race: v })} />
       <ChipsField label={L ? 'Verhältnis' : 'Relation'} options={RELATIONS.map(([de, en]) => [L ? de : en, L ? de : en])} value={d.relation} onChange={v => set({ relation: d.relation === v ? '' : v })} />
@@ -97,13 +100,13 @@ export function ContactsPage({ char, setContacts, lang, layout }) {
         {list.map(x => <Card key={x.id} title={x.name} tag={x.relation} tone={REL_TONE[x.relation]} sub={x.race} text={x.notes} onClick={() => c.open(x.id)} />)}
       </ListCard>
       <Sheet open={c.edit !== undefined} onClose={c.close} layout={layout} label={L ? 'Kontakt' : 'Contact'}>
-        {c.edit !== undefined && <ContactEditor key={c.edit ?? 'new'} item={c.current} onSave={c.save} onDelete={c.remove} onClose={c.close} lang={lang} />}
+        {c.edit !== undefined && <ContactEditor key={c.edit ?? 'new'} item={c.current} onSave={c.save} onDelete={c.remove} onClose={c.close} snapshot={c.snapshot} lang={lang} />}
       </Sheet>
     </div>
   )
 }
 
-function SpecialEditor({ item, onSave, onDelete, onClose, lang }) {
+function SpecialEditor({ item, onSave, onDelete, onClose, snapshot, lang }) {
   const L = lang === 'de'
   const [d, setD] = useState(() => item ? { ...item } : { id: genId(), name: '', source: '', desc: '' })
   const [q, setQ] = useState('')
@@ -111,7 +114,8 @@ function SpecialEditor({ item, onSave, onDelete, onClose, lang }) {
   const hits = useMemo(() => { const s = q.trim().toLowerCase(); return s.length < 2 ? [] : ALL_TRAITS.filter(t => t.name?.toLowerCase().includes(s)).slice(0, 10) }, [q])
   return (
     <EditSheet lang={lang} title={item ? (L ? 'Sonderfähigkeit bearbeiten' : 'Edit ability') : (L ? 'Sonderfähigkeit anlegen' : 'Add ability')}
-      onDelete={item ? () => onDelete(item.id) : null} onCancel={onClose} saveDisabled={!d.name.trim()} onSave={() => onSave({ ...d, name: d.name.trim() })}>
+      onDelete={item ? () => onDelete(item.id) : null} onClose={onClose} isNew={!item} snapshot={snapshot} onSave={onSave}
+      valid={!!(d.name.trim() || item?.name)} name={d.name.trim() || item?.name || ''} value={{ ...d, name: d.name.trim() || item?.name || '' }}>
       {!item && (
         <Field label={L ? 'Aus Volks- und Klassenmerkmalen' : 'From racial and class traits'}>
           <div className="nc-search"><MagnifyingGlass className="nc-accent-soft" /><input value={q} onChange={e => setQ(e.target.value)} placeholder={L ? 'Suchen, mind. 2 Zeichen' : 'Search, min. 2 letters'} /></div>
@@ -144,7 +148,7 @@ export function SpecialsPage({ char, setSpecials, lang, layout }) {
         {list.map(x => <Card key={x.id} title={x.name} tag={x.source} tone="accent" text={x.desc} onClick={() => c.open(x.id)} />)}
       </ListCard>
       <Sheet open={c.edit !== undefined} onClose={c.close} layout={layout} label={L ? 'Sonderfähigkeit' : 'Ability'}>
-        {c.edit !== undefined && <SpecialEditor key={c.edit ?? 'new'} item={c.current} onSave={c.save} onDelete={c.remove} onClose={c.close} lang={lang} />}
+        {c.edit !== undefined && <SpecialEditor key={c.edit ?? 'new'} item={c.current} onSave={c.save} onDelete={c.remove} onClose={c.close} snapshot={c.snapshot} lang={lang} />}
       </Sheet>
     </div>
   )

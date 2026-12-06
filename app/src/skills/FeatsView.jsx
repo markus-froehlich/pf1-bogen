@@ -8,6 +8,7 @@ import { RefLink } from '../components/RefLink.jsx'
 import { Sheet } from '../shell/Sheet.jsx'
 import { useToast } from '../shell/toastContext.js'
 import { EditSheet, TextField, ChipsField, Field } from '../combat/EditSheet.jsx'
+import { listSnapshot } from '../combat/listSnapshot.js'
 import { ListCard } from '../combat/ui.jsx'
 import { featUrl } from './featLinks.js'
 import './skills.css'
@@ -19,19 +20,20 @@ const PAGE = 40
 const genId = () => 'ft_' + Math.random().toString(36).slice(2, 10)
 const typeLabel = (t, L) => (L ? t : TYPES_EN[t] ?? t)
 
-function FeatEditor({ feat, preset, slots = [], slotName, onSave, onDelete, onClose, lang }) {
+function FeatEditor({ feat, preset, slots = [], slotName, onSave, onDelete, onClose, snapshot, lang }) {
   const L = lang === 'de'
   const [d, setD] = useState(() => feat ? { ...feat } : { id: genId(), name: '', type: 'Allgemein', notes: '', desc: '', source: '', ...(preset ?? {}) })
   const [q, setQ] = useState('')
   const set = patch => setD(prev => ({ ...prev, ...patch }))
+  const name = d.name.trim() || feat?.name || ''   // leerer Name beim Bearbeiten → alter Name bleibt
   const hits = useMemo(() => {
     const s = q.trim().toLowerCase()
     return s.length < 2 ? [] : DB_FEATS.filter(f => f.name.de.toLowerCase().includes(s)).slice(0, 8)
   }, [q])
   return (
     <EditSheet lang={lang} title={feat ? (L ? 'Talent bearbeiten' : 'Edit feat') : (L ? 'Talent anlegen' : 'Add feat')}
-      onDelete={feat ? () => onDelete(feat.id) : null} onCancel={onClose} saveDisabled={!d.name.trim()}
-      onSave={() => onSave({ ...d, name: d.name.trim(), slot: d.slot || undefined })}>
+      onDelete={feat ? () => onDelete(feat.id) : null} onClose={onClose} isNew={!feat} snapshot={snapshot} onSave={onSave} valid={!!name} name={name}
+      value={{ ...d, name, slot: d.slot || undefined }}>
       {!feat && !preset && (
         <Field label={L ? `Aus der Datenbank (${DB_FEATS.length})` : `From database (${DB_FEATS.length})`}>
           <div className="nc-search">
@@ -88,7 +90,7 @@ export function FeatsView({ char, setFeats, update, totalLevel = 0, lang, layout
   }, [bq, btype])
 
   const close = () => setSheet(null)
-  const save = f => { setFeats(prev => (prev.some(x => x.id === f.id) ? prev.map(x => (x.id === f.id ? f : x)) : [...prev, f])); close() }
+  const save = f => setFeats(prev => (prev.some(x => x.id === f.id) ? prev.map(x => (x.id === f.id ? f : x)) : [...prev, f]))
   const remove = id => {
     const prev = feats
     const f = prev.find(x => x.id === id)
@@ -170,7 +172,7 @@ export function FeatsView({ char, setFeats, update, totalLevel = 0, lang, layout
       </ListCard>
 
       <Sheet open={!!sheet} onClose={close} layout={layout} label={L ? 'Talent' : 'Feat'}>
-        {sheet?.type === 'edit' && <FeatEditor key={sheet.id ?? 'new'} feat={editing} preset={sheet.preset} slots={plan.slots} slotName={slotName} onSave={save} onDelete={remove} onClose={close} lang={lang} />}
+        {sheet?.type === 'edit' && <FeatEditor key={sheet.id ?? 'new'} feat={editing} preset={sheet.preset} slots={plan.slots} slotName={slotName} onSave={save} onDelete={remove} onClose={close} lang={lang} snapshot={listSnapshot(char.feats ?? [], setFeats)} />}
         {sheet?.type === 'browse' && (
           <div className="nc-edit">
             <div className="nc-edit-head"><span className="nc-sheet-title">{L ? 'Talent-Datenbank' : 'Feat database'}</span></div>

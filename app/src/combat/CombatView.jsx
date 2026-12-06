@@ -17,6 +17,7 @@ import { Sheet } from '../shell/Sheet.jsx'
 import { useToast } from '../shell/toastContext.js'
 import { SectionFrame, ValueTags, Switch, ListCard, Stepper } from './ui.jsx'
 import { BuffEditor, ResourceEditor, WeaponEditor, GearEditor } from './editors.jsx'
+import { listSnapshot } from './listSnapshot.js'
 import { BreakdownSheet } from './BreakdownSheet.jsx'
 import { NumberPad } from './NumberPad.jsx'
 import { combatBreakdown, weaponBreakdown, sg, typo } from './breakdown.js'
@@ -134,9 +135,10 @@ export function CombatView(props) {
 
   // ── Listen speichern/löschen (Löschen mit Rückgängig) ──────────────────
   const upsert = (list, item, match) => (list.some(match) ? list.map(x => (match(x) ? item : x)) : [...list, item])
-  const saveBuff = b => { setActiveBuffs(list => upsert(list, b, x => x.id === b.id)); close() }
-  const saveResource = r => { setResources(list => upsert(list, r, x => x.id === r.id)); close() }
-  const saveAt = setter => (index, value) => { setter(list => (index == null ? [...list, value] : list.map((x, i) => (i === index ? value : x)))); close() }
+  // Autosave: Editoren schreiben ohne zu schließen (EditSheet)
+  const saveBuff = b => setActiveBuffs(list => upsert(list, b, x => x.id === b.id))
+  const saveResource = r => setResources(list => upsert(list, r, x => x.id === r.id))
+  const saveAt = setter => (index, value) => setter(list => (index == null ? [...list, value] : list.map((x, i) => (i === index ? value : x))))
   const removeWithUndo = (setter, predicate, label) => {
     let removed = null
     setter(list => { removed = list; return list.filter((x, i) => !predicate(x, i)) })
@@ -657,20 +659,20 @@ export function CombatView(props) {
         )}
         {sheet?.type === 'weapon' && (
           <WeaponEditor slot={sheet.idx != null ? weaponsList[sheet.idx] : null} index={sheet.idx} char={rulesChar} attrs={attrs} bab={baseValues.bab}
-            condMods={condMods} buffTotals={buffTotals} hbWeapons={hbWeapons} lang={lang} onClose={close}
-            onSave={(index, slot) => { if (index == null && weaponsList.length >= 5) { toast(L ? 'Höchstens 5 Waffen' : 'At most 5 weapons'); return } saveAt(setWeapons)(index, slot) }}
+            condMods={condMods} buffTotals={buffTotals} hbWeapons={hbWeapons} lang={lang} onClose={close} snapshot={listSnapshot(weaponsList, setWeapons)}
+            onSave={(index, slot) => { if (index == null && weaponsList.length >= 5) { toast(L ? 'Höchstens 5 Waffen – nicht angelegt' : 'At most 5 weapons – not added'); return false } saveAt(setWeapons)(index, slot) }}
             onDelete={index => removeWithUndo(setWeapons, (_, i) => i === index, L ? 'Waffe' : 'Weapon')} />
         )}
         {buffForEdit && (
-          <BuffEditor buff={buffs.find(b => b.id === sheet.id) ?? null} casterLevel={casterLevel} lang={lang} onClose={close}
+          <BuffEditor buff={buffs.find(b => b.id === sheet.id) ?? null} casterLevel={casterLevel} lang={lang} onClose={close} snapshot={listSnapshot(buffs, setActiveBuffs)}
             onSave={saveBuff} onDelete={id => removeWithUndo(setActiveBuffs, x => x.id === id, 'Buff')} />
         )}
         {sheet?.type === 'resource' && (
-          <ResourceEditor resource={resources.find(r => r.id === sheet.id) ?? null} char={rulesChar} attrs={attrs} lang={lang} onClose={close}
+          <ResourceEditor resource={resources.find(r => r.id === sheet.id) ?? null} char={rulesChar} attrs={attrs} lang={lang} onClose={close} snapshot={listSnapshot(resources, setResources)}
             onSave={saveResource} onDelete={id => removeWithUndo(setResources, x => x.id === id, L ? 'Ressource' : 'Resource')} />
         )}
         {sheet?.type === 'gear' && (
-          <GearEditor item={sheet.index != null ? gearItems[sheet.index] : null} index={sheet.index} hbArmor={hbArmor} hbShields={hbShields} lang={lang} onClose={close}
+          <GearEditor item={sheet.index != null ? gearItems[sheet.index] : null} index={sheet.index} hbArmor={hbArmor} hbShields={hbShields} lang={lang} onClose={close} snapshot={listSnapshot(gearItems, setGearItems)}
             onSave={saveAt(setGearItems)} onDelete={index => removeWithUndo(setGearItems, (_, i) => i === index, L ? 'Ausrüstung' : 'Gear')} />
         )}
       </Sheet>

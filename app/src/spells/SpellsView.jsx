@@ -66,7 +66,7 @@ export function SpellsView({ char, setSpellbook, setWands, setSummons, attrs, la
   const wands = char.wands ?? []
   const wandSheet = sheet?.type === 'wand'
   const closeSheet = () => setSheet(null)
-  const saveWand = w => { setWands(prev => (prev.some(x => x.id === w.id) ? prev.map(x => (x.id === w.id ? w : x)) : [...prev, w])); closeSheet() }
+  const saveWand = w => setWands(prev => (prev.some(x => x.id === w.id) ? prev.map(x => (x.id === w.id ? w : x)) : [...prev, w]))
   const deleteWand = id => {
     const prev = wands
     setWands(list => list.filter(w => w.id !== id)); closeSheet()
@@ -80,7 +80,8 @@ export function SpellsView({ char, setSpellbook, setWands, setSummons, attrs, la
   )
   const sheets = (
     <Sheet open={!!sheet} onClose={closeSheet} layout={layout} label={L ? 'Zauber' : 'Spells'}>
-      {wandSheet && <WandEditor key={sheet.id ?? 'new'} wand={wands.find(w => w.id === sheet.id) ?? null} onSave={saveWand} onDelete={deleteWand} onClose={closeSheet} lang={lang} />}
+      {wandSheet && <WandEditor key={sheet.id ?? 'new'} wand={wands.find(w => w.id === sheet.id) ?? null} onSave={saveWand} onDelete={deleteWand} onClose={closeSheet} lang={lang}
+        snapshot={() => { const prev = wands; return () => setWands(() => prev) }} />}
     </Sheet>
   )
 

@@ -1,18 +1,78 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Trash, Eye, MagnifyingGlass } from '@phosphor-icons/react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Trash, Eye, MagnifyingGlass, X } from '@phosphor-icons/react'
 import { Stepper } from './ui.jsx'
+import { useToast } from '../shell/toastContext.js'
+
+const AUTOSAVE_MS = 300   // Tippen entprellen; Schließen und App-Wechsel schreiben sofort
 
 /**
- * Einheitliches Bearbeiten-Sheet (README „Bearbeiten, Hinzufügen, Rückgängig"):
- * Titel (+ Löschen) → Vorlagen-Chips → Felder → Vorschau → Abbrechen | Speichern.
+ * Einheitliches Bearbeiten-Sheet mit Autosave („eintragen und wegwischen genügt“):
+ * Titel | Löschen | ✕ → Vorlagen-Chips → Felder → Vorschau. Kein Speichern-/Abbrechen-Knopf.
+ * - Bestehender Eintrag (isNew=false): jede Änderung wird entprellt sofort geschrieben (auch bei
+ *   App-Wechsel/Neuladen kein Verlust), solange `valid`. Beim Schließen (Wischen, Hintergrund,
+ *   Esc, ✕) Toast „<Name> gespeichert“ mit Rückgängig – nur wenn sich etwas geändert hat.
+ * - Neuer Eintrag: wird beim Schließen angelegt, wenn etwas eingetragen wurde und `valid`;
+ *   sonst Hinweis „Nicht angelegt – <missing>“ (unberührt → still verwerfen).
+ * value = zu speicherndes Objekt (stabil je Render, keine Zufalls-IDs), onSave(value) schreibt
+ * ohne zu schließen (Rückgabe false = abgelehnt), snapshot() liefert beim Öffnen die Rückgängig-Funktion.
  */
-export function EditSheet({ title, onDelete, templatesLabel, templates, children, preview, onCancel, onSave, saveDisabled, saveHint, lang }) {
+export function EditSheet({ title, onDelete, onClose, templatesLabel, templates, children, preview, lang,
+  value, isNew = false, valid = true, name, missing, onSave, snapshot }) {
   const L = lang === 'de'
+  const toast = useToast()
+  const sig = JSON.stringify(value ?? null)
+  const st = useRef({ initial: sig, written: sig, deleted: false, timer: null })
+  const [undo] = useState(() => snapshot?.() ?? null)   // Stand vor dem Öffnen
+  const cur = useRef(null)
+  useLayoutEffect(() => { cur.current = { value, sig, valid, isNew, onSave, name: name || title, missing, undo, toast, L } })
+
+  // Bestehenden Eintrag schreiben (nur gültig und geändert)
+  const write = useCallback(() => {
+    const s = st.current, c = cur.current
+    clearTimeout(s.timer); s.timer = null
+    if (!c || s.deleted || c.isNew || !c.valid || c.sig === s.written) return
+    if (c.onSave?.(c.value) !== false) s.written = c.sig
+  }, [])
+  useEffect(() => {
+    const s = st.current
+    if (isNew || sig === s.written) return
+    clearTimeout(s.timer)
+    s.timer = setTimeout(write, AUTOSAVE_MS)
+  }, [sig, isNew, write])
+  // App geht in den Hintergrund / wird geschlossen → sofort schreiben
+  useEffect(() => {
+    const onVis = () => { if (document.visibilityState === 'hidden') write() }
+    document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('pagehide', write)
+    return () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pagehide', write) }
+  }, [write])
+  // Schließen (egal wie) = Fenster verschwindet → übernehmen
+  useEffect(() => {
+    const s = st.current
+    return () => {
+      const c = cur.current
+      clearTimeout(s.timer)
+      if (s.deleted || !c) return
+      if (c.isNew) {
+        if (c.sig === s.initial) return   // nichts eingetragen
+        if (!c.valid) { c.toast(c.L ? `Nicht angelegt – ${c.missing ?? 'Name fehlt'}` : `Not added – ${c.missing ?? 'name missing'}`); return }
+        if (c.onSave?.(c.value) === false) return
+        s.written = c.sig
+        c.toast(c.L ? `${c.name} angelegt` : `${c.name} added`, c.undo ? { undo: c.undo } : undefined)
+        return
+      }
+      write()
+      if (s.written !== s.initial) c.toast(c.L ? `${c.name} gespeichert` : `${c.name} saved`, c.undo ? { undo: c.undo } : undefined)
+    }
+  }, [write])
+
+  const del = useCallback(() => { st.current.deleted = true; clearTimeout(st.current.timer); onDelete?.() }, [onDelete])
   return (
     <div className="nc-edit">
       <div className="nc-edit-head">
         <span className="nc-sheet-title nc-ellipsis">{title}</span>
-        {onDelete && <button className="nc-btn nc-btn-ghost nc-neg" onClick={onDelete}><Trash />{L ? 'Löschen' : 'Delete'}</button>}
+        {onDelete && <button className="nc-btn nc-btn-ghost nc-neg nc-edit-del" onClick={del} aria-label={L ? 'Löschen' : 'Delete'}><Trash /><span className="nc-edit-del-text">{L ? 'Löschen' : 'Delete'}</span></button>}
+        {onClose && <button className="nc-icon-btn nc-edit-close" onClick={onClose} aria-label={L ? 'Schließen' : 'Close'} title={L ? 'Schließen' : 'Close'}><X /></button>}
       </div>
       {templates?.length > 0 && (
         <Field label={templatesLabel ?? (L ? 'Vorlagen' : 'Templates')}>
@@ -23,11 +83,6 @@ export function EditSheet({ title, onDelete, templatesLabel, templates, children
       )}
       {children}
       {preview && <div className="nc-edit-preview"><Eye /><span>{preview}</span></div>}
-      {saveDisabled && <span className="nc-hint nc-save-hint">{saveHint ?? (L ? 'Zum Speichern bitte einen Namen eingeben.' : 'Enter a name to save.')}</span>}
-      <div className="nc-edit-actions">
-        <button className="nc-btn nc-btn-secondary" onClick={onCancel}>{L ? 'Abbrechen' : 'Cancel'}</button>
-        <button className="nc-btn nc-btn-primary" onClick={onSave} disabled={saveDisabled}>{L ? 'Speichern' : 'Save'}</button>
-      </div>
     </div>
   )
 }

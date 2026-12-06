@@ -47,14 +47,16 @@ function autoBuffName(bonuses, lang) {
   return parts.join(' · ') || (lang === 'de' ? 'Buff' : 'Buff')
 }
 
-export function BuffEditor({ buff, casterLevel, onSave, onDelete, onClose, lang }) {
+export function BuffEditor({ buff, casterLevel, onSave, onDelete, onClose, snapshot, lang }) {
   const L = lang === 'de'
+  const [freshId] = useState(() => newId('b'))
   const [d, setD] = useState(() => buff
     ? { name: buff.name, type: buff.type || 'ungetypt', duration: buff.duration ?? '', notes: buff.notes ?? '', rows: BUFF_STATS.filter(s => Number(buff.bonuses?.[s.key] ?? 0)).map(s => ({ key: s.key, v: Number(buff.bonuses[s.key]) })) }
     : { name: '', type: 'ungetypt', duration: '', notes: '', rows: [{ key: 'attack', v: 1 }] })
   const set = patch => setD(prev => ({ ...prev, ...patch }))
   const bonuses = Object.fromEntries(BUFF_STATS.map(s => [s.key, d.rows.filter(r => r.key === s.key).reduce((a, r) => a + r.v, 0)]).filter(([, v]) => v))
   const tpls = buffTemplates(casterLevel)
+  const buffName = d.name.trim() || buff?.name || autoBuffName(bonuses, lang)   // leerer Name beim Bearbeiten → alter Name bleibt
   const setRow = (i, patch) => set({ rows: d.rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) })
   return (
     <EditSheet lang={lang} title={buff ? (L ? 'Buff bearbeiten' : 'Edit buff') : (L ? 'Buff anlegen' : 'Add buff')}
@@ -62,9 +64,10 @@ export function BuffEditor({ buff, casterLevel, onSave, onDelete, onClose, lang 
       templates={buff ? [] : tpls.map(t => ({ key: t.name, label: t.name, on: d.name === t.name,
         pick: () => set({ name: t.name, type: t.type, duration: t.duration, notes: t.notes ?? '', rows: Object.entries(t.bonuses).map(([key, v]) => ({ key, v })) }) }))}
       preview={buffPreview({ ...d, bonuses }, lang)}
-      onCancel={onClose} saveDisabled={!Object.keys(bonuses).length && !d.name.trim()}
-      saveHint={L ? 'Mindestens einen Bonus oder einen Namen eintragen.' : 'Add a bonus or a name.'}
-      onSave={() => onSave({ ...(buff ?? { id: newId('b'), active: true }), name: d.name.trim() || autoBuffName(bonuses, lang), type: d.type, duration: d.duration.trim(), notes: d.notes.trim(), bonuses })}>
+      onClose={onClose} isNew={!buff} snapshot={snapshot} onSave={onSave}
+      valid={!!(Object.keys(bonuses).length || d.name.trim())} missing={L ? 'kein Bonus und kein Name' : 'no bonus or name'}
+      name={buffName}
+      value={{ ...(buff ?? { id: freshId, active: true }), name: buffName, type: d.type, duration: d.duration.trim(), notes: d.notes.trim(), bonuses }}>
       <TextField label="Name" value={d.name} onChange={v => set({ name: v })} placeholder={L ? 'z. B. Segnen' : 'e.g. Bless'} />
       <TextField label={L ? 'Dauer' : 'Duration'} value={d.duration} onChange={v => set({ duration: v })} placeholder={L ? 'z. B. 7 Min. oder 1 Min./Stufe' : 'e.g. 1 min./level'} />
       <ChipsField label={L ? 'Bonus-Typ' : 'Bonus type'} options={BUFF_TYPES.map(t => [t.id, L ? t.de : t.en])} value={d.type} onChange={v => set({ type: v })}
@@ -93,23 +96,25 @@ export function BuffEditor({ buff, casterLevel, onSave, onDelete, onClose, lang 
 // ── Ressource ────────────────────────────────────────────────────────────────
 const RESETS = [['rast', ['Rast', 'Rest']], ['tag', ['Neuer Tag', 'New day']], ['nie', ['Nie', 'Never']]]
 
-export function ResourceEditor({ resource, char, attrs, onSave, onDelete, onClose, lang }) {
+export function ResourceEditor({ resource, char, attrs, onSave, onDelete, onClose, snapshot, lang }) {
   const L = lang === 'de'
+  const [freshId] = useState(() => newId('res'))
   const [d, setD] = useState(() => resource
     ? { name: resource.name, source: resource.source ?? resource.unit ?? '', max: Number(resource.max) || 1, reset: resource.reset ?? 'tag' }
     : { name: '', source: '', max: 1, reset: 'tag' })
   const set = patch => setD(prev => ({ ...prev, ...patch }))
   const suggestions = useMemo(() => (char.meta.classes ?? []).filter(c => c.id)
     .flatMap(c => getAutoResources(c.id, c.level, attrs, lang).map(s => ({ ...s, source: `${classLabel(c.id, lang)} ${c.level}` }))), [char.meta.classes, attrs, lang])
+  const resName = d.name.trim() || resource?.name || ''   // leerer Name beim Bearbeiten → alter Name bleibt
   return (
     <EditSheet lang={lang} title={resource ? (L ? 'Ressource bearbeiten' : 'Edit resource') : (L ? 'Ressource anlegen' : 'Add resource')}
       onDelete={resource ? () => onDelete(resource.id) : null}
       templatesLabel={L ? 'Vorschläge für deine Klassen' : 'Suggestions for your classes'}
       templates={resource ? [] : suggestions.map(s => ({ key: s.name, label: `${s.name} · ${s.max}`, on: d.name === s.name, pick: () => set({ name: s.name, max: s.max, source: s.source }) }))}
       preview={Number(d.max) <= 6 ? (L ? `Anzeige als ${d.max} Punkte zum Antippen` : `Shown as ${d.max} pips`) : (L ? `Anzeige als Zähler 0–${d.max}` : `Shown as counter 0–${d.max}`)}
-      onCancel={onClose} saveDisabled={!d.name.trim()}
-      onSave={() => onSave({ ...(resource ?? { id: newId('res'), current: 0 }), name: d.name.trim(), source: d.source.trim(), max: Math.max(1, Number(d.max) || 1), reset: d.reset,
-        current: Math.min(resource?.current ?? 0, Math.max(1, Number(d.max) || 1)) })}>
+      onClose={onClose} isNew={!resource} snapshot={snapshot} onSave={onSave} valid={!!resName} name={resName}
+      value={{ ...(resource ?? { id: freshId, current: 0 }), name: resName, source: d.source.trim(), max: Math.max(1, Number(d.max) || 1), reset: d.reset,
+        current: Math.min(resource?.current ?? 0, Math.max(1, Number(d.max) || 1)) }}>
       <TextField label="Name" value={d.name} onChange={v => set({ name: v })} placeholder={L ? 'z. B. Kampfrausch' : 'e.g. Rage'} />
       <TextField label={L ? 'Quelle / Hinweis' : 'Source / note'} value={d.source} onChange={v => set({ source: v })} placeholder={L ? 'z. B. Barbar 7 oder Ladungen' : 'e.g. Barbarian 7 or charges'} />
       <NumField label={L ? 'Maximum' : 'Maximum'} value={d.max} onChange={v => set({ max: v })} min={1} max={99} />
@@ -122,7 +127,7 @@ export function ResourceEditor({ resource, char, attrs, onSave, onDelete, onClos
 // ── Waffe ────────────────────────────────────────────────────────────────────
 const SIZE_TO_DMG = { 2: 'sk', 1: 'k', 0: 'm', '-1': 'g', '-2': 'r', '-4': 'g', '-8': 'r' }
 
-export function WeaponEditor({ slot, index, char, attrs, bab, condMods, buffTotals, hbWeapons = [], onSave, onDelete, onClose, lang }) {
+export function WeaponEditor({ slot, index, char, attrs, bab, condMods, buffTotals, hbWeapons = [], onSave, onDelete, onClose, snapshot, lang }) {
   const L = lang === 'de'
   const all = useMemo(() => [...weaponsData.weapons, ...hbWeapons], [hbWeapons])
   const map = useMemo(() => Object.fromEntries(all.map(w => [w.id, w])), [all])
@@ -139,8 +144,9 @@ export function WeaponEditor({ slot, index, char, attrs, bab, condMods, buffTota
     <EditSheet lang={lang} title={slot ? (L ? 'Waffe bearbeiten' : 'Edit weapon') : (L ? 'Waffe hinzufügen' : 'Add weapon')}
       onDelete={slot ? () => onDelete(index) : null}
       preview={result ? `${L ? 'Angriff' : 'Attack'} ${result.full_attack_str} · ${L ? 'Schaden' : 'Damage'} ${dice}${result.damage_mod ? result.damage_str : ''}${d.dmg_extra ? ` + ${d.dmg_extra}` : ''} · ${typo(def.crit) ?? '—'}` : (L ? 'Waffe aus der Liste wählen' : 'Pick a weapon')}
-      onCancel={onClose} saveDisabled={!def} saveHint={L ? 'Bitte eine Waffe aus der Liste wählen.' : 'Pick a weapon from the list.'}
-      onSave={() => onSave(index, { ...d, name: d.name.trim(), notes: (d.notes ?? '').trim() })}>
+      onClose={onClose} isNew={!slot} snapshot={snapshot} valid={!!def} missing={L ? 'keine Waffe gewählt' : 'no weapon picked'}
+      name={d.name.trim() || def?.name?.de || (L ? 'Waffe' : 'Weapon')}
+      value={{ ...d, name: d.name.trim(), notes: (d.notes ?? '').trim() }} onSave={v => onSave(index, v)}>
       <SearchPick label={L ? `Waffe aus Liste (${all.length})` : `Weapon (${all.length})`} items={items} selectedId={d.weapon_id}
         placeholder={L ? 'Waffe suchen …' : 'Search weapon …'}
         onPick={i => set({ weapon_id: i.id, is_ranged: null })}
@@ -166,7 +172,7 @@ const KINDS = ['Rüstung', 'Schild', 'Ring', 'Umhang', 'Sonstiges']
 const KIND_EN = { Rüstung: 'Armor', Schild: 'Shield', Ring: 'Ring', Umhang: 'Cloak', Sonstiges: 'Other' }
 const CAT_OF_TYPE = { Leicht: 'leicht', Mittel: 'mittel', Schwer: 'schwer' }
 
-export function GearEditor({ item, index, hbArmor = [], hbShields = [], onSave, onDelete, onClose, lang }) {
+export function GearEditor({ item, index, hbArmor = [], hbShields = [], onSave, onDelete, onClose, snapshot, lang }) {
   const L = lang === 'de'
   const [d, setD] = useState(() => ({ kind: 'Rüstung', id: null, name: '', ac: 0, enh: 0, mw: false, maxGE: null, cat: null, acp: 0, asf: 0, defl: 0, res: 0, note: '', notes: '', ...(item ?? {}) }))
   const set = patch => setD(prev => ({ ...prev, ...patch }))
@@ -177,6 +183,7 @@ export function GearEditor({ item, index, hbArmor = [], hbShields = [], onSave, 
     set({ id: x.id, name: x.name?.de, ac: x.bonus ?? 0, maxGE: x.max_dex ?? null, acp: x.check_penalty ?? 0, asf: x.spell_failure ?? 0, cat: CAT_OF_TYPE[x.type] ?? null })
   }
   const armorLike = d.kind === 'Rüstung' || d.kind === 'Schild'
+  const gearName = d.name.trim() || item?.name || ''   // leerer Name beim Bearbeiten → alter Name bleibt
   const acpShown = Number(d.acp) < 0 && (d.mw || Number(d.enh) > 0) ? Math.min(0, Number(d.acp) + 1) : Number(d.acp)
   const preview = armorLike
     ? `RK +${Number(d.ac) + Number(d.enh)}${d.kind === 'Rüstung' && d.maxGE != null ? ` · ${L ? 'max. GE' : 'max Dex'} +${d.maxGE}` : ''}${acpShown ? ` · ${L ? 'RM' : 'ACP'} ${sg(acpShown)}` : ''}${Number(d.asf) ? ` · ${L ? 'ZP' : 'ASF'} ${Math.round(Number(d.asf) * 100)} %` : ''}${d.cat ? ` · ${d.cat}` : ''}`
@@ -186,8 +193,8 @@ export function GearEditor({ item, index, hbArmor = [], hbShields = [], onSave, 
   return (
     <EditSheet lang={lang} title={item ? (L ? 'Ausrüstung bearbeiten' : 'Edit gear') : (L ? 'Ausrüstung hinzufügen' : 'Add gear')}
       onDelete={item ? () => onDelete(index) : null} preview={preview}
-      onCancel={onClose} saveDisabled={!d.name.trim() && !d.id} saveHint={L ? 'Bitte einen Eintrag aus der Liste wählen oder einen Namen eintragen.' : 'Pick an item or enter a name.'}
-      onSave={() => onSave(index, { ...d, name: d.name.trim(), notes: (d.notes ?? '').trim() })}>
+      onClose={onClose} isNew={!item} snapshot={snapshot} valid={!!(gearName || d.id)} name={gearName || (L ? 'Ausrüstung' : 'Gear')}
+      value={{ ...d, name: gearName, notes: (d.notes ?? '').trim() }} onSave={v => onSave(index, v)}>
       <ChipsField label={L ? 'Art' : 'Kind'} options={KINDS.map(k => [k, L ? k : KIND_EN[k]])} value={d.kind}
         onChange={v => set({ kind: v, id: null, name: d.id ? '' : d.name })} />
       {items.length > 0 && (

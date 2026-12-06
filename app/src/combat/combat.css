@@ -244,6 +244,14 @@
 .nc-edit { display: flex; flex-direction: column; gap: 0.875rem; }
 .nc-edit-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .nc-edit-head .nc-sheet-title { flex: 1; min-width: 0; padding: 0; }
+.nc-edit-head > .nc-btn { flex: none; }
+.nc-edit { container: edit / inline-size; }
+.nc-edit-head .nc-sheet-title { hyphens: manual; }   /* Titel nach Wörtern umbrechen, nicht trennen */
+@container edit (max-width: 20rem) {   /* schmal oder große Schrift: Löschen nur als Symbol (aria-label bleibt) */
+  .nc-edit-del { width: 2.75rem; padding: 0; justify-content: center; }
+  .nc-edit-del-text { display: none; }
+}
+.nc-edit-close { margin: -0.25rem -0.5rem -0.25rem -0.25rem; }   /* ✕ schließt = speichert (wie Wischen) */
 .nc-edit-field { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
 .nc-edit-label { font-size: 0.75rem; color: var(--color-neutral-400); }
 .nc-edit-preview {
@@ -257,8 +265,8 @@
 .nc-textarea.is-auto { min-height: 4.5rem; max-height: 70vh; resize: none; overflow-y: auto; }   /* Höhe per JS, ab 70vh scrollt das Feld */
 .nc-row-note { font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }   /* nur erste Zeile, Volltext im Editor */
 .nc-boni { display: flex; flex-direction: column; gap: 0.375rem; }
-.nc-boni-row { display: flex; align-items: center; gap: 0.375rem; min-width: 0; }
-.nc-boni-target { flex: 1; min-width: 0; }
+.nc-boni-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; min-width: 0; }   /* schmal + XL: Ziel-Auswahl eigene Zeile */
+.nc-boni-target { flex: 1 1 5rem; min-width: 0; }
 .nc-step-btn.is-bare { border-color: transparent; background: transparent; color: var(--color-neutral-500); }
 .nc-self-start { align-self: flex-start; }
 .nc-search {

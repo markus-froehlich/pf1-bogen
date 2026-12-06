@@ -18,14 +18,15 @@ const BAGS = ['Rucksack', 'Gürtel', 'Beutel', 'Satteltasche', 'Kiste']
 const fmt = (n, d = 2) => (Number(n) || 0).toLocaleString('de-DE', { maximumFractionDigits: d })
 const genId = () => 'itm_' + Math.random().toString(36).slice(2, 10)
 
-function ItemEditor({ item, onSave, onDelete, onClose, lang }) {
+function ItemEditor({ item, onSave, onDelete, onClose, snapshot, lang }) {
   const L = lang === 'de'
   const [d, setD] = useState(() => item ? { ...item } : { id: genId(), name: '', qty: 1, weight: 0, gp: 0, notes: '', bag: '' })
   const set = p => setD(prev => ({ ...prev, ...p }))
+  const name = d.name.trim() || item?.name || ''   // leerer Name beim Bearbeiten → alter Name bleibt
   return (
     <EditSheet lang={lang} title={item ? (L ? 'Gegenstand bearbeiten' : 'Edit item') : (L ? 'Gegenstand anlegen' : 'Add item')}
-      onDelete={item ? () => onDelete(item.id) : null} onCancel={onClose} saveDisabled={!d.name.trim()}
-      onSave={() => onSave({ ...d, name: d.name.trim(), qty: Math.max(1, Number(d.qty) || 1), weight: Math.max(0, Number(d.weight) || 0), gp: Math.max(0, Number(d.gp) || 0) })}>
+      onDelete={item ? () => onDelete(item.id) : null} onClose={onClose} isNew={!item} snapshot={snapshot} onSave={onSave} valid={!!name} name={name}
+      value={{ ...d, name, qty: Math.max(1, Number(d.qty) || 1), weight: Math.max(0, Number(d.weight) || 0), gp: Math.max(0, Number(d.gp) || 0) }}>
       <TextField label="Name" value={d.name} onChange={v => set({ name: v })} placeholder={L ? 'z. B. Seil (15 m)' : 'e.g. Rope'} />
       <NumField label={L ? 'Menge' : 'Quantity'} value={d.qty} onChange={v => set({ qty: v })} min={1} max={999} />
       <TextField label={L ? 'Gewicht je Stück (Pfd.)' : 'Weight each (lb)'} value={String(d.weight ?? '')} onChange={v => set({ weight: v.replace(',', '.') })} placeholder="0" />
@@ -120,7 +121,7 @@ export function InventoryView({ char, setInventory, setMagicSlots, carryThreshol
     setCoin(k, next); close()
     if (next !== prev) toast(`${what} → ${fmt(next, 0)} ${lbl[k]}`, { undo: () => setCoin(k, prev) })
   }
-  const saveItem = it => { setInventory(prev => { const list = prev.items ?? []; return { ...prev, items: list.some(x => x.id === it.id) ? list.map(x => (x.id === it.id ? it : x)) : [...list, it] } }); close() }
+  const saveItem = it => setInventory(prev => { const list = prev.items ?? []; return { ...prev, items: list.some(x => x.id === it.id) ? list.map(x => (x.id === it.id ? it : x)) : [...list, it] } })
   const removeItem = id => {
     const prev = items
     const it = items.find(x => x.id === id)
@@ -227,7 +228,8 @@ export function InventoryView({ char, setInventory, setMagicSlots, carryThreshol
       </section>
 
       <Sheet open={!!sheet} onClose={close} layout={layout} label={L ? 'Inventar' : 'Inventory'}>
-        {sheet?.type === 'item' && <ItemEditor key={sheet.id ?? 'new'} item={items.find(x => x.id === sheet.id) ?? null} onSave={saveItem} onDelete={removeItem} onClose={close} lang={lang} />}
+        {sheet?.type === 'item' && <ItemEditor key={sheet.id ?? 'new'} item={items.find(x => x.id === sheet.id) ?? null} onSave={saveItem} onDelete={removeItem} onClose={close} lang={lang}
+          snapshot={() => { const prev = items; return () => setInventory(p => ({ ...p, items: prev })) }} />}
         {sheet?.type === 'conv' && <Converter lang={lang} />}
         {sheet?.type === 'coin' && <CoinCalc key={sheet.k} k={sheet.k} have={Number(coins[sheet.k]) || 0} onApply={(n, what) => applyCoin(sheet.k, n, what)} lang={lang} />}
       </Sheet>
