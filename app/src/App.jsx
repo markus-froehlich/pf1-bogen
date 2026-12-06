@@ -17,7 +17,6 @@ import { SearchSheet } from './shell/SearchSheet.jsx'
 import { HomebrewPanel } from './components/HomebrewPanel.jsx'
 import { FeatsView } from './skills/FeatsView.jsx'
 import { InventoryView } from './inventory/InventoryView.jsx'
-import { useExternalLinksPref, setExternalLinksPref } from './components/RefLink.jsx'
 import { useSectionOrder } from './store/useSectionOrder.js'
 import './App.css'
 import './shell/shell.css'
@@ -72,7 +71,6 @@ export default function App() {
   // Toast/Panels außerhalb der Hülle (Portal) richten sich nach dem Layout
   useEffect(() => { document.documentElement.dataset.layout = layout }, [layout])
   const [profile, setProfile] = useState(() => localStorage.getItem('pf1_profile') ?? 'player')
-  const externalLinks = useExternalLinksPref()
 
   function switchProfile(p) {
     if (p === profile) return
@@ -462,7 +460,6 @@ export default function App() {
               profile={profile} onProfile={switchProfile}
               fontScale={fontScale} onFontDown={fontDown} onFontUp={fontUp}
               theme={theme} onTheme={pickTheme}
-              externalLinks={externalLinks} onLinks={setExternalLinksPref}
               onLang={setLang} build={__COMMIT__}
             />
           )}

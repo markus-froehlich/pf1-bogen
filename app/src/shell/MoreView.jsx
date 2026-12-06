@@ -17,7 +17,7 @@ function Seg({ options, value, onPick }) {
 export function MoreView({
   lang, counts, onOpenPage,
   onExport, onImportFile, onPrint, onHomebrew, homebrewCount, onBackup, backupStatus,
-  profile, onProfile, fontScale, onFontDown, onFontUp, theme, onTheme, externalLinks, onLinks, onLang, build,
+  profile, onProfile, fontScale, onFontDown, onFontUp, theme, onTheme, onLang, build,
 }) {
   const L = lang === 'de'
   const fontLabel = { s: 'S', m: 'M', l: 'L', xl: 'XL' }[fontScale] ?? 'M'
@@ -80,10 +80,6 @@ export function MoreView({
             <span className="nc-set-hint">{L ? 'Hoher Kontrast für schwache Sicht' : 'High contrast for low vision'}</span>
           </span>
           <Seg options={[['standard', 'Standard'], ['kontrast', L ? 'Kontrast' : 'Contrast']]} value={theme} onPick={onTheme} />
-        </div>
-        <div className="nc-set-row">
-          <span className="nc-set-label">{L ? 'Links öffnen' : 'Open links'}</span>
-          <Seg options={[['app', 'App'], ['browser', 'Browser']]} value={externalLinks} onPick={onLinks} />
         </div>
         <div className="nc-set-row">
           <span className="nc-set-label">{L ? 'Sprache' : 'Language'}</span>
