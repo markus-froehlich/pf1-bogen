@@ -248,12 +248,14 @@ export function CombatView(props) {
         .filter(([k]) => misc[k]).map(([k, n]) => val(k, n, `${misc[k]} m`))],
     cond: [...conds.map(id => ({ key: id, label: CONDITIONS.find(c => c.id === id)?.[L ? 'de' : 'en'] ?? id, tone: 'cond', onClick: () => setSheet({ type: 'qcond', id }) })),
       { key: '__add', label: L ? 'Zustand' : 'Condition', icon: <Plus />, tone: 'add', onClick: () => setSheet({ type: 'conds' }) }],
-    buff: buffs.length ? buffs.map(b => (b.active
-      ? { key: b.id, label: b.name, tone: 'buff', pressed: true, onClick: () => setSheet({ type: 'qbuff', id: b.id }) }
-      : { key: b.id, label: b.name, tone: 'off', pressed: false, onClick: () => {
-          setActiveBuffs(list => list.map(x => (x.id === b.id ? { ...x, active: true } : x)))
-          toast(L ? `${b.name} aktiv` : `${b.name} active`, { undo: () => setActiveBuffs(list => list.map(x => (x.id === b.id ? { ...x, active: false } : x))) })
-        } })) : (L ? 'keine angelegt' : 'none'),
+    buff: buffs.length ? buffs.map(b => ({
+      key: b.id, label: b.name, tone: b.active ? 'buff' : 'off', pressed: !!b.active, onClick: () => {
+        // Antippen schaltet um (an ↔ aus), Rückgängig im Hinweis; Details über den Stift des Bereichs
+        const on = !b.active
+        setActiveBuffs(list => list.map(x => (x.id === b.id ? { ...x, active: on } : x)))
+        toast(on ? (L ? `${b.name} aktiv` : `${b.name} active`) : (L ? `${b.name} aus` : `${b.name} off`),
+          { undo: () => setActiveBuffs(list => list.map(x => (x.id === b.id ? { ...x, active: !on } : x))) })
+      } })) : (L ? 'keine angelegt' : 'none'),
     res: resources.length ? resources.map(r => {
       const left = Math.max(0, r.max - (r.current ?? 0))
       return { key: r.id ?? r.name, label: r.name, value: `${left}/${r.max}`, tone: left === 0 ? 'empty' : '', onClick: () => setSheet({ type: 'qres', id: r.id }) }
