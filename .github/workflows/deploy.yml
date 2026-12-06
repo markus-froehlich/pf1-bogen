@@ -22,10 +22,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Forbidden-word check (Pathfinder/Charakterbogen)
+      - name: Forbidden-word check (see AGENTS.md)
         run: |
-          if git grep -iIlE 'Pathfinder|Charakterbogen' -- . ':!.githooks' ':!.github/workflows/deploy.yml'; then
-            echo "::error::Forbidden word found (Pathfinder/Charakterbogen) — see AGENTS.md"
+          if git grep -iIlE 'Pathf[i]nder|Charakterbo[g]en' -- .; then
+            echo "::error::Forbidden word found — see AGENTS.md"
             exit 1
           fi
 

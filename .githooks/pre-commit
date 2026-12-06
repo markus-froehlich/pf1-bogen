@@ -1,17 +1,19 @@
 #!/bin/sh
-# Blocks commits whose staged changes contain "Pathfinder" or "Charakterbogen"
-# (case-insensitive, any combination). This repo is public; the game rules
-# content is purchased/copyrighted, so these words must never appear in
-# committed text (docs, code, comments) — see AGENTS.md.
+# Blocks commits whose staged changes contain one of the two forbidden words
+# (system name / German word for the sheet, case-insensitive). This repo is
+# public; the game rules content is purchased/copyrighted, so these words must
+# never appear in committed text (docs, code, comments) — see AGENTS.md.
+# The pattern uses a bracketed letter so the words themselves never appear in
+# this file (otherwise GitHub code search would find the repo through it).
 #
 # Enabled via: git config core.hooksPath .githooks
 
-forbidden='Pathfinder|Charakterbogen'
-hits=$(git diff --cached -U0 --no-color -- . ':!.githooks/pre-commit' ':!.github/workflows/deploy.yml' \
+forbidden='Pathf[i]nder|Charakterbo[g]en'
+hits=$(git diff --cached -U0 --no-color -- . \
   | grep -E '^\+' | grep -viE '^\+\+\+' | grep -iE "$forbidden")
 
 if [ -n "$hits" ]; then
-  echo "❌ Commit blocked: staged changes contain a forbidden word (Pathfinder/Charakterbogen)."
+  echo "❌ Commit blocked: staged changes contain a forbidden word (see AGENTS.md)."
   echo "$hits"
   echo
   echo "Use a neutral term instead (e.g. \"PF1e\", \"Bogen\"). See AGENTS.md."
