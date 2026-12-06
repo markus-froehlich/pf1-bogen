@@ -83,7 +83,7 @@ export function MoreView({
         </div>
         <div className="nc-set-row">
           <span className="nc-set-label">{L ? 'Links öffnen' : 'Open links'}</span>
-          <Seg options={[['app', 'App'], ['browser', 'Browser']]} value={externalLinks ? 'browser' : 'app'} onPick={v => onLinks(v === 'browser')} />
+          <Seg options={[['app', 'App'], ['browser', 'Browser'], ['safari', 'Safari']]} value={externalLinks} onPick={onLinks} />
         </div>
         <div className="nc-set-row">
           <span className="nc-set-label">{L ? 'Sprache' : 'Language'}</span>

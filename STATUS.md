@@ -72,6 +72,7 @@ Vorgabe: `docs/design/mobile_redesign/` (README = Spec, AUFTRAG = Arbeitsauftrag
   (Waffen nutzen ihr bisheriges `notes` weiter); `note` bleibt „Wirkung“ bei Ring/Sonstiges. Erste Zeile als Untertitel in den
   Listen „Verteidigung“/„Angriffe“, Volltext in der Druckansicht. Alle `TextField area` wachsen beim Tippen mit (bis 70vh).
 - **Autosave in Bearbeiten-Fenstern (2026-12-06):** `EditSheet` ohne Abbrechen/Speichern; bestehende Einträge werden entprellt sofort geschrieben (auch bei App-Wechsel), neue beim Schließen angelegt (Wischen/Hintergrund/Esc/✕), Toast „… gespeichert/angelegt“ mit Rückgängig (`snapshot`, `combat/listSnapshot.js`), leer → nichts, ohne Name → „Nicht angelegt – …“.
+- **Links (2026-12-06):** Zauber-Link ↗ immer in der Zeile sichtbar (nicht erst aufgeklappt); „Links öffnen“ hat dritte Option „Safari“ (`x-safari-http(s)://`, inoffiziell, am iPhone zu testen; Pref `pf1_links_external` = 0/1/safari). Reader-Ansicht lässt sich per Link nicht erzwingen → in Safari „Reader automatisch verwenden“ für prd.5footstep.de.
 - **Ideen für später:** Talent-Boni automatisch erkennen (Verbesserte Initiative auch als „Verb. Initiative K“,
   Große Zähigkeit, Blitzschnelle Reflexe, Eiserner Wille; mit Schutz vor Doppelzählung bei händischen
   „Sonstiges“-Werten/Buffs) – Nutzer trägt vorerst händisch ein (2026-10-11); eigene Ansichten/Vorlagen am Desktop; Kacheln für Zauber-Tab/Inventar

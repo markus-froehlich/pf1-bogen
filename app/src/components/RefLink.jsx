@@ -3,11 +3,13 @@ import { useSyncExternalStore } from 'react'
 const LS_KEY = 'pf1_links_external'
 const listeners = new Set()
 
+/** 'app' | 'browser' | 'safari' (gespeichert als '0' | '1' | 'safari' – alte Werte bleiben gültig) */
 export function getExternalLinksPref() {
-  return localStorage.getItem(LS_KEY) === '1'
+  const v = localStorage.getItem(LS_KEY)
+  return v === 'safari' ? 'safari' : v === '1' ? 'browser' : 'app'
 }
-export function setExternalLinksPref(value) {
-  localStorage.setItem(LS_KEY, value ? '1' : '0')
+export function setExternalLinksPref(mode) {
+  localStorage.setItem(LS_KEY, mode === 'safari' ? 'safari' : mode === 'browser' ? '1' : '0')
   listeners.forEach(l => l())
 }
 function subscribe(cb) { listeners.add(cb); return () => listeners.delete(cb) }
@@ -21,16 +23,19 @@ export function useExternalLinksPref() {
  *    opens a single in-app overlay (closes before the next one can be opened).
  *  - on: no target — a normal top-level navigation, which on an installed iOS
  *    app hands off fully to Safari, letting the user open several links as
- *    real, independently-switchable Safari tabs. */
+ *    real, independently-switchable Safari tabs.
+ *  - safari: inoffizielles Schema x-safari-https:// – soll die Safari-App öffnen (laut Berichten iOS 15/17/18,
+ *    nicht iOS 16; aus der Homescreen-App heraus nicht dokumentiert, Nutzer testet). */
 export function RefLink({ href, className, title, children, onClick }) {
-  const external = useExternalLinksPref()
+  const mode = useExternalLinksPref()
+  const url = mode === 'safari' && /^https?:\/\//.test(href ?? '') ? 'x-safari-' + href : href
   return (
     <a
       className={className}
-      href={href}
+      href={url}
       title={title}
       onClick={e => { e.stopPropagation(); onClick?.(e) }}
-      {...(external ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+      {...(mode === 'app' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
     >
       {children}
     </a>
