@@ -110,6 +110,11 @@ export default function App() {
     lastScrollY.current = y
     if (layout !== 'phone') return
     if (y < 40) { if (chromeHidden) setChromeHidden(false); return }
+    // nahe am Ende: Leiste zeigen und nicht mehr wegklappen (früher holte sie das iOS-Gummiband zurück).
+    // Abstand so rechnen, als wären Kopf + Leiste weggeklappt – sonst flackert es, weil Ein-/Ausklappen die Scrollhöhe ändert
+    const el = e.currentTarget
+    const chromeH = chromeHidden ? 0 : (document.querySelector('.nc-shell-head')?.offsetHeight ?? 0) + (document.querySelector('.nc-nav.is-bar')?.offsetHeight ?? 0)
+    if (el.scrollHeight - el.clientHeight - y - chromeH < 120) { if (chromeHidden) setChromeHidden(false); return }
     if (y > last + 6 && !chromeHidden) setChromeHidden(true)
     else if (y < last - 10 && chromeHidden) setChromeHidden(false)
   }
