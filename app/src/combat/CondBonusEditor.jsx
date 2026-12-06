@@ -10,13 +10,14 @@ import { appliesTo } from '../engine/condBonuses.js'
  */
 export function CondBonusEditor({ target, all = [], manual = [], onChange, lang }) {
   const L = lang === 'de'
-  const [value, setValue] = useState(2)
+  const [value, setValue] = useState(0)   // 0 = noch nichts eingetragen (sonst sieht es aus, als gälte schon ein Bonus)
   const [text, setText] = useState('')
   const shown = all.filter(e => appliesTo(e, target))
   const add = () => {
-    if (!text.trim()) return
+    if (!text.trim() || !value) return
     onChange([...manual, { id: 'cb_' + Math.random().toString(36).slice(2, 9), target, value, text: text.trim() }])
     setText('')
+    setValue(0)
   }
   return (
     <div className="nc-bd-misc nc-cond-bonus">
@@ -33,7 +34,7 @@ export function CondBonusEditor({ target, all = [], manual = [], onChange, lang 
         <Stepper value={value} onChange={setValue} min={-20} max={20} label={L ? 'Wert' : 'Value'} />
         <input className="nc-input" value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add() }}
           placeholder={L ? 'Bedingung, z. B. gg. Gift' : 'Condition, e.g. vs. poison'} aria-label={L ? 'Bedingung' : 'Condition'} />
-        <button className="nc-icon-btn nc-accent" disabled={!text.trim()} onClick={add} aria-label={L ? 'Hinzufügen' : 'Add'}><Plus /></button>
+        <button className="nc-icon-btn nc-accent" disabled={!text.trim() || !value} onClick={add} aria-label={L ? 'Hinzufügen' : 'Add'}><Plus /></button>
       </div>
     </div>
   )
